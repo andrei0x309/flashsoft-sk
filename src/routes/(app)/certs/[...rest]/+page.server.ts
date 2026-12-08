@@ -45,7 +45,7 @@ export const load: PageServerLoad = async (rest) => {
           pageDescription = `Filter for courses and Certsfrom various places, Linkedin, PluralSight, Google, Microsoft, FCC, etc.${pageText}`;
         } else {
           data = await loadCerts(page);
-          pageTitle = `Courses and Certs | flashsoft.eu |${pageText}`;
+          pageTitle = `Courses and Certs | flashsoft.eu${' | ' + pageText}`;
           pageDescription = `Courses and Certs from various places, Linkedin, PluralSight, Google, Microsoft, FCC, etc.${pageText}`;
         }
         return appendToData(checkData(data), {

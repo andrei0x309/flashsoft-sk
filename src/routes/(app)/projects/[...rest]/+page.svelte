@@ -28,17 +28,20 @@ afterNavigate(({ shallow, type }) => {
   showSpinner = false;
 });
 
-let page: number = $state(0);
-
-$effect(() => {
-  page = data.res.page;
+let page = $derived.by(() => {
+  if (SveltePage.url.href?.includes('page/')) {
+    const pagenum = Number(SveltePage.url.href.split('page/')?.[1]?.split('/')?.[0]);
+    if (pagenum) return pagenum;
+  }
+  return data?.res?.page;
 });
+
+let pageUrl = $derived(SveltePage.url.href.replace('http://', 'https://'));
 
 onMount(() => {
   showSpinner = false;
 });
 
-const pageUrl = SveltePage.url.href.replace('http://', 'https://');
 </script>
 
 <svelte:head>
@@ -58,6 +61,12 @@ const pageUrl = SveltePage.url.href.replace('http://', 'https://');
     property="og:image"
     content={config.defaultOpenGraphImageProjects}
   />
+
+  {#if (page ?? 1) === 1 }
+  <link rel="canonical" href={`${pageUrl.replace('/page/1', '')}`} />
+  {:else}
+  <link rel="canonical" href={`${pageUrl}`} />
+  {/if}
 
   {#if page > 1}
     <link rel="prev" href="/projects/page/{page - 1}" />
