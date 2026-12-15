@@ -3,7 +3,7 @@ import { appendToData, checkData, error, extractPage } from '#/lib/utils/page.ts
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (rest) => {
-  const restPath = '/certs/' + (rest.params.rest ?? '/');
+  const restPath = ('/certs/' + (rest.params.rest ?? '/')).replace('//', '/').replace(/\/$/, '');
 
   let pageText = '';
 

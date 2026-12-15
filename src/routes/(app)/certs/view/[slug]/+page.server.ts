@@ -7,7 +7,6 @@ export const load: PageServerLoad = async (rest) => {
     throw error(404, 'Not found');
   }
 
-  const restPath = '/certs/view' + (rest.params.slug ?? '/');
   const slug = rest.params.slug;
   const data = (await loadCert(slug)) as { res: any; error: any };
 
@@ -20,7 +19,6 @@ export const load: PageServerLoad = async (rest) => {
   }
 
   return appendToData(checkData(data), {
-    rest: restPath,
     pageTitle: certName ? `${certName} | flashsoft.eu` : 'Courses and Certs | flashsoft.eu',
     pageDescription: certDescription || `Course details ${certName ? 'for ' + certName : ''}`
   });
