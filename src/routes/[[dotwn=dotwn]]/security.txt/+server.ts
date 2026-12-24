@@ -19,7 +19,7 @@ export const GET: RequestHandler = () => {
   return new Response(content, {
     headers: {
       'Cache-Control': 'max-age=0, s-maxage=3600',
-      'Content-Type': 'application/json'
+      'Content-Type': 'text/plain; charset=utf-8'
     },
     status: 200
   });

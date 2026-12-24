@@ -12,7 +12,7 @@ export const load: PageServerLoad = async (rest) => {
     return error(404);
   }
 
-  const catName = data?.res?.data?.[0]?.cat?.name;
+  const catName = data?.res?.data?.[0]?.cat_name;
   const pageText = page > 1 ? ' Page ' + page : '';
 
   return appendToData(checkData(data), {

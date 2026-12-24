@@ -77,7 +77,7 @@
             width="64"
             height="64"
             loading="lazy"
-            alt="react logo"
+            alt="Svelte logo"
         />
 
         <img
@@ -375,7 +375,7 @@
             width="64"
             height="64"
             loading="lazy"
-            alt="ubuntu logo"
+            alt="docker logo"
         />
 
         
@@ -385,7 +385,7 @@
             width="64"
             height="64"
             loading="lazy"
-            alt="linux logo"
+            alt="nginx logo"
         />
 
         <img
@@ -559,7 +559,7 @@
             width="64"
             height="64"
             loading="lazy"
-            alt="github logo"
+            alt="gitlab logo"
         />
 
         <img

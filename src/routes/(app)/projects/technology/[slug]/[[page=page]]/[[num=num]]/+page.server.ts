@@ -3,7 +3,7 @@ import { appendToData, checkData, error } from '#/lib/utils/page.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (rest) => {
-  const restPath = '/projects/techonology' + (rest.params.num ?? '/page/' + (rest.params.num ?? '1'));
+  const restPath = '/projects/technology' + (rest.params.num ?? '/page/' + (rest.params.num ?? '1'));
   const techname = rest.params.slug;
   const page = Number(rest.params.num) || 1;
   const data = await loadProjectsByTech(techname, page);

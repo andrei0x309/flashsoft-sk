@@ -1,63 +1,68 @@
-const CACHE_NAME = 'flashsoft-eu-cache-v1';
+const CACHE_NAME = 'flashsoft-eu-cache-v2';
 
-const ASSETS_TO_CACHE = [
-  '/',
-  // Add other critical static assets if needed, or let runtime caching handle it
-];
-
-// Install event - caching base assets
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS_TO_CACHE);
-    })
-  );
+self.addEventListener('install', () => {
   self.skipWaiting();
 });
 
-// Activate event - clean up old caches
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys.map((key) => {
-          if (key !== CACHE_NAME) {
-            return caches.delete(key);
-          }
-          return Promise.resolve();
-        })
-      );
-    })
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
+    )
   );
   self.clients.claim();
 });
 
-// Fetch event - Network-first strategy with cache fallback
 self.addEventListener('fetch', (event) => {
-  // Skip non-GET requests or browser extensions
-  if (event.request.method !== 'GET' || !event.request.url.startsWith(self.location.origin)) {
+  const { request } = event;
+  const url = new URL(request.url);
+
+  // Only handle same-origin GET requests; skip API routes and HTML pages
+  if (
+    request.method !== 'GET' ||
+    url.origin !== self.location.origin ||
+    url.pathname.startsWith('/api/') ||
+    request.mode === 'navigate'
+  ) {
     return;
   }
 
-  event.respondWith(
-    fetch(event.request)
-      .then(async (response) => {
-        // Clone and cache the fresh response if valid
-        if (response?.status === 200 && response.type === 'basic') {
-          const responseToCache = response.clone();
-          
-          try {
-            const cache = await caches.open(CACHE_NAME);
-            await cache.put(event.request, responseToCache);
-          } catch (err) {
-            console.warn('Caching failed:', err);
-          }
-        }
-        return response;
+  // 1. Cache-First for hashed SvelteKit build assets
+  if (url.pathname.startsWith('/_app/immutable/')) {
+    event.respondWith(
+      caches.match(request).then(
+        (cached) =>
+          cached ||
+          fetch(request).then((res) => {
+            if (res.ok) {
+              const clone = res.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+            }
+            return res;
+          })
+      )
+    );
+    return;
+  }
+
+  // 2. Stale-While-Revalidate for static assets (images, fonts, icons)
+  if (
+    url.pathname.startsWith('/res/') ||
+    url.pathname.startsWith('/images/') ||
+    url.pathname.startsWith('/fonts/')
+  ) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(async (cache) => {
+        const cached = await cache.match(request);
+        const fetched = fetch(request)
+          .then((res) => {
+            if (res.ok) cache.put(request, res.clone());
+            return res;
+          })
+          .catch(() => cached);
+
+        return cached || fetched;
       })
-      .catch(() => {
-        // Fallback to cache if network fails (offline mode)
-        return caches.match(event.request);
-      })
-  );
+    );
+  }
 });

@@ -134,7 +134,7 @@
             >
           </li>
           <li>
-            <a class="flex" href="https://blog.flashsoft.eu" rel="extrenal"
+            <a class="flex" href="https://blog.flashsoft.eu" rel="external"
               ><svg
                 style="width: 1rem; margin-right: 0.5rem;"
                 class="inline"

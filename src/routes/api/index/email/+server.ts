@@ -15,7 +15,7 @@ export const POST: RequestHandler = async ({ request }) => {
     return Response.json({ error: 'Invalid JSON' }, { status: 400 });
   }
   if (!email || !message) {
-    return Response.json({ error: 'Missing required fields, emai or message' }, { status: 400 });
+    return Response.json({ error: 'Missing required fields, email or message' }, { status: 400 });
   }
   if (!capToken) {
     return Response.json({ error: 'Missing required fields, capToken' }, { status: 400 });
