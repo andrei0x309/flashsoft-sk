@@ -45,9 +45,7 @@ const updateContributions = async () => {
   const updated_at = new Date().toISOString();
 
   if (html) {
-    const { error: dbError } = await supabase
-      .from('fsk_github_contributions')
-      .upsert({ id: 1, html, updated_at });
+    const { error: dbError } = await supabase.from('fsk_github_contributions').upsert({ id: 1, html, updated_at });
 
     if (dbError) {
       console.error('Failed to save GitHub contributions to Supabase:', dbError);
@@ -59,10 +57,7 @@ const updateContributions = async () => {
 
 export const load: PageServerLoad = async () => {
   try {
-    const res = await supabase
-      .from('fsk_github_contributions')
-      .select('html, updated_at')
-      .eq('id', 1);
+    const res = await supabase.from('fsk_github_contributions').select('html, updated_at').eq('id', 1);
 
     const updated_at = res.data?.[0]?.updated_at;
     let html = res.data?.[0]?.html;

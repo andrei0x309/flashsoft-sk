@@ -1,10 +1,9 @@
 <script lang="ts">
-
 interface Props {
   class?: string | undefined;
 }
 
-const { class: className } : Props = $props();
+const { class: className }: Props = $props();
 </script>
 
 <svg

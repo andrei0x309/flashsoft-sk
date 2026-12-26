@@ -1,30 +1,30 @@
 <script lang="ts">
-  import { slide } from "svelte/transition";
-  import { goto } from "$app/navigation";
+import { slide } from 'svelte/transition';
+import { goto } from '$app/navigation';
 
-  interface Props {
-    expanded?: boolean;
-    searchInput?: string;
+interface Props {
+  expanded?: boolean;
+  searchInput?: string;
+}
+
+let { expanded = $bindable(false), searchInput = $bindable('') }: Props = $props();
+let error = $state('');
+
+const submitForm = (e: Event) => {
+  e.preventDefault();
+  const searchTerms = encodeURI(
+    (searchInput ?? '')
+      .split(' ')
+      .filter((term: string) => term.length >= 2)
+      .join(' ')
+  );
+
+  if (searchTerms.length > 0) {
+    goto(`/certs/search?q=${searchTerms}`);
+  } else {
+    error = 'Please enter at least 2 characters to search!';
   }
-
-  let { expanded = $bindable(false), searchInput = $bindable("") }: Props = $props();
-  let error = $state("");
-
-  const submitForm = (e: Event) => {
-    e.preventDefault();
-    const searchTerms = encodeURI(
-      (searchInput ?? "")
-        .split(" ")
-        .filter((term: string) => term.length >= 2)
-        .join(" "),
-    );
-
-    if (searchTerms.length > 0) {
-      goto(`/certs/search?q=${searchTerms}`);
-    } else {
-      error = "Please enter at least 2 characters to search!";
-    }
-  };
+};
 </script>
 
 <div class="container-fluid ml-2 mb-2">

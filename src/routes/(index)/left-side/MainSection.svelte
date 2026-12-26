@@ -8,7 +8,7 @@ interface Props {
   html: string;
 }
 
-let { sideMenu, closeMenu, html } : Props = $props();
+let { sideMenu, closeMenu, html }: Props = $props();
 
 onMount(() => {
   if (html) {

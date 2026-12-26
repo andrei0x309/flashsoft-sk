@@ -37,7 +37,6 @@ onMount(() => {
 });
 
 const pageUrl = SveltePage.url.href.replace('http://', 'https://');
-
 </script>
 
 <svelte:head>

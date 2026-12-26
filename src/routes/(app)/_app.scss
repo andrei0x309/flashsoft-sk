@@ -1,24 +1,25 @@
-@use '../global';
+@use "../global";
 
 @font-face {
-  font-family: 'icomooncert';
+  font-family: "icomooncert";
   src:
-    url('/fonts/cert/icomoon/icomoon.ttf?e47dwj') format('truetype'),
-    url('/fonts/cert/icomoon/icomoon.woff?e47dwj') format('woff'),
-    url('/fonts/cert/icomoon/icomoon.svg?e47dwj#icomoon') format('svg');
+    url("/fonts/cert/icomoon/icomoon.ttf?e47dwj") format("truetype"),
+    url("/fonts/cert/icomoon/icomoon.woff?e47dwj") format("woff"),
+    url("/fonts/cert/icomoon/icomoon.svg?e47dwj#icomoon") format("svg");
   font-weight: normal;
   font-style: normal;
   font-display: swap;
 }
 
-*, :after, :before {
+*,
+:after,
+:before {
   box-sizing: border-box;
 }
 
 .card {
   position: relative;
-  display: flex
-;
+  display: flex;
   flex-direction: column;
   min-width: 0;
   word-wrap: break-word;
@@ -42,19 +43,17 @@
 .blink-loading {
   animation: wink 1s linear infinite;
 }
-  
 
-  :root {
-    --icon-color-primary: #152bd5;
-    --icon-color-secondary: inherit;
-  
-    --icon-size-xs: 0.5em;
-    --icon-size-sm: 0.8em;
-    --icon-size-lg: 1.6em;
-    --icon-size-xl: 2em;
-  }
-  
-  
+:root {
+  --icon-color-primary: #152bd5;
+  --icon-color-secondary: inherit;
+
+  --icon-size-xs: 0.5em;
+  --icon-size-sm: 0.8em;
+  --icon-size-lg: 1.6em;
+  --icon-size-xl: 2em;
+}
+
 h1.headtitle {
   color: #fff;
   text-shadow: 0 0 1rem rgba(255, 255, 255, 0.5);
@@ -62,7 +61,6 @@ h1.headtitle {
   display: inline;
   vertical-align: middle;
 }
-
 
 .header-card-title {
   margin-top: 0.2rem;
@@ -91,11 +89,9 @@ h1.header-card-title {
 }
 
 footer {
-
   p {
     color: #fff;
   }
-
 }
 
 header.header {
@@ -112,7 +108,7 @@ footer {
 
 header.header::before,
 footer::before {
-  content: '';
+  content: "";
   position: absolute;
   left: 0;
   top: 0;
@@ -125,25 +121,18 @@ footer::before {
 
 // btns for pagination
 
-
-
 /* < --- projects APP */
-
 
 /*header */
 
 .headtitle-warp {
-
   margin-top: 2.5rem;
   margin-left: 1.5rem;
-
 
   svg {
     width: 3rem;
     height: 3rem;
   }
-
-
 }
 
 /* Header desktop menu */
@@ -151,7 +140,6 @@ footer::before {
 $radius: 0.5rem;
 $skew: 25deg;
 $main-color: #0b0809;
-
 
 .skew-menu {
   text-align: center;
@@ -195,8 +183,6 @@ $main-color: #0b0809;
     color: $main-color;
   }
 
-
-
   a {
     display: block;
     padding: 1em 2em;
@@ -209,7 +195,6 @@ $main-color: #0b0809;
 nav.skew-menu ul li a.active {
   font-size: 0.9rem;
 }
-
 
 /* Nice Button 11 */
 
@@ -246,60 +231,61 @@ nav.skew-menu ul li a.active {
 
 @keyframes rotate {
   0% {
-    transform: rotate(360deg)
+    transform: rotate(360deg);
   }
 }
 
 @keyframes wink {
   50% {
-    opacity: 0
+    opacity: 0;
   }
 }
 
-main#app, header#app-header {
+main#app,
+header#app-header {
   [class^="icon-"],
   [class*=" icon-"] {
     /* use !important to prevent issues with browser extensions that change fonts */
-    font-family:'icomooncert' !important;
+    font-family: "icomooncert" !important;
     font-style: normal;
     font-weight: normal;
     font-variant: normal;
     text-transform: none;
     line-height: 1;
-  
+
     /* Better Font Rendering =========== */
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
-  
+
   .icon-caret-down:before {
     content: "\e907";
   }
-  
+
   .icon-expand:before {
     content: "\e900";
   }
-  
+
   .icon-file-pdf-o:before {
     content: "\e901";
   }
-  
+
   .icon-server:before {
     content: "\e902";
   }
-  
+
   .icon-list:before {
     content: "\e903";
   }
-  
+
   .icon-arrow-left:before {
     content: "\e904";
   }
-  
+
   .icon-certificate:before {
     content: "\e905";
   }
-  
+
   .icon-gitlab:before {
     content: "\e906";
   }

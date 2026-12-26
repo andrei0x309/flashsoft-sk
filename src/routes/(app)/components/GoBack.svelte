@@ -6,13 +6,7 @@ interface Props {
   class?: string;
 }
 
-let {
-  backRoute = '/',
-  rel = '',
-  text = 'Go back',
-  class: className = ''
-}: Props = $props();
-
+let { backRoute = '/', rel = '', text = 'Go back', class: className = '' }: Props = $props();
 </script>
   
   <a class={`inline hover:font-bold group ${className}`} href={backRoute} rel={rel}>

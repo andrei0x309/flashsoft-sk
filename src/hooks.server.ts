@@ -1,5 +1,5 @@
 import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
-import { config } from '#/lib/config/config.ts'
+import { config } from '#/lib/config/config.ts';
 
 export const handle = (({ event, resolve }) => {
   const hostname = event.request.headers.get('host') || '';

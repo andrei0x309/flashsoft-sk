@@ -1,11 +1,9 @@
 <script lang="ts">
-
 interface Props {
   showOnPx?: number;
 }
 
 let { showOnPx = 250 }: Props = $props();
-
 
 let hidden = $state(true);
 

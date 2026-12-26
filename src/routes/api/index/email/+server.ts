@@ -4,8 +4,8 @@ import { validateEmail } from '#/lib/utils/server/email.ts';
 import { SECRET_EMAIL_ID as EMAIL_ID, SECRET_EMAIL_KEY as EMAIL_SECRET } from '$app/env/private';
 import type { RequestHandler } from './$types';
 
-const EMAIL_API_AUTH = 'https://sendpulse.com';
-const EMAIL_API_ENDPOINT = 'https://sendpulse.com';
+const EMAIL_API_AUTH = 'https://api.sendpulse.com/oauth/access_token';
+const EMAIL_API_ENDPOINT = 'https://api.sendpulse.com/smtp/emails';
 
 export const POST: RequestHandler = async ({ request }) => {
   let name, email, message, capToken;
@@ -81,9 +81,7 @@ export const POST: RequestHandler = async ({ request }) => {
       token = await response.json();
       const newExpiration = new Date(now + (token.expires_in ?? 3600) * 1000).toISOString();
 
-      const { error: upsertError } = await supabase
-        .from('fsk_email_token')
-        .upsert({ id: 1, token: JSON.stringify(token), expiration: newExpiration });
+      const { error: upsertError } = await supabase.from('fsk_email_token').upsert({ id: 1, token: JSON.stringify(token), expiration: newExpiration });
 
       if (upsertError) {
         console.error('Error updating token in DB', JSON.stringify(upsertError));

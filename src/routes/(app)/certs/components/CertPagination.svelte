@@ -13,14 +13,14 @@ let { maxPage, currentPage, rest }: Props = $props();
 const isMinPage = $derived(currentPage === 1);
 const isMaxPage = $derived(currentPage === maxPage);
 const restPath = $derived(rest.includes('?') ? rest.split('?')[0] : rest);
-const queryParams = $derived(rest.includes('?') ? `?${rest.split('?')[1]}`.replace('/', '') : '')
+const queryParams = $derived(rest.includes('?') ? `?${rest.split('?')[1]}`.replace('/', '') : '');
 
 // onMount(() => {});
 
 // Use $derived.by for complex multi-line logic
 const linkList = $derived.by(() => {
   const list: (number | string)[] = [];
-  
+
   if (maxPage < 6) {
     for (let i = 1; i <= maxPage; i++) {
       list.push(i);
@@ -50,7 +50,7 @@ const linkList = $derived.by(() => {
       }
     }
   }
-  
+
   return list;
 });
 </script>

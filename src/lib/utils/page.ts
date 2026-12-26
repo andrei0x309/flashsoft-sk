@@ -4,7 +4,7 @@ import { appendToData } from '#/lib/utils/common.ts';
 export const checkData = (data: unknown, notFail = false): Record<string, unknown> => {
   if (!(data?.constructor === Object)) {
     if (notFail) {
-      return {}
+      return {};
     }
     if (data === -1) {
       throw error(404, 'Not found');
@@ -25,4 +25,4 @@ export const extractPage = (rest: string) => {
   return 1;
 };
 
-export { appendToData, error  };
+export { appendToData, error };

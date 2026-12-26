@@ -131,7 +131,7 @@ export const loadProjectByCat = async (catSlug: string, page: number) => {
     )`)
       .eq('cat_id', catId)
       .order('id', { ascending: false })
-      .range(0, 12);
+      .range((page - 1) * 12, page * 12 - 1);
 
     const [count, res] = await Promise.all([countDb, resDb]);
     (res as unknown as { page: number }).page = page;

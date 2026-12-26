@@ -4,8 +4,8 @@ import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (req) => {
   let restPath = '/certs/search';
-  const searchTerms = req.url.searchParams.get('q')?.split(' ')
-  restPath += searchTerms ? '?q=' + searchTerms.join('%20') : ''
+  const searchTerms = req.url.searchParams.get('q')?.split(' ');
+  restPath += searchTerms ? '?q=' + searchTerms.join('%20') : '';
   let page = Number(req.params.num) || 1;
 
   if (req.params.num) {

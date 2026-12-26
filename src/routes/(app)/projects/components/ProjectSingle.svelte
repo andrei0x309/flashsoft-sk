@@ -132,12 +132,12 @@ onMount(() => {
 					</div>
 				{/if}
 				{#if techs?.length > 0}
-					<h2 class="headings mt-4 mb-2">Techs</h2>
-          <div class="flex flex-wrap gap-2">
+					<h3 class="headings mt-4 mb-2">Techs</h3>
+				<div class="flex flex-wrap justify-center gap-2">
 					{#each techs as tech}
-						<button class="tag inline cursor-pointer">{tech.name}</button>
+					<a href={`/projects/technology/${tech.slug}`} class="tag inline cursor-pointer">{tech.name}</a>
 					{/each}
-          </div>
+				</div>
 				{/if}
 			</div>
 

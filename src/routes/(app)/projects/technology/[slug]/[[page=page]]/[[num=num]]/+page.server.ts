@@ -3,21 +3,23 @@ import { appendToData, checkData, error } from '#/lib/utils/page.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (rest) => {
-  const restPath = '/projects/technology' + (rest.params.num ?? '/page/' + (rest.params.num ?? '1'));
-  const techname = rest.params.slug;
+  const techSlug = rest.params.slug;
   const page = Number(rest.params.num) || 1;
-  const data = await loadProjectsByTech(techname, page);
+  const restPath = `/projects/technology/${techSlug}${page > 1 ? `/page/${page}` : ''}`;
+
+  const data = await loadProjectsByTech(techSlug, page);
 
   if (data?.res?.error) {
-    return error(404);
+    throw error(404, 'Not found');
   }
 
-  const techName = data?.res?.tech?.name;
-  const pageText = page > 1 ? ' Page ' + page : '';
+  const checked = checkData(data);
+  const techName = (checked as any)?.res?.tech?.name ?? techSlug;
+  const pageText = page > 1 ? ` - Page ${page}` : '';
 
-  return appendToData(checkData(data), {
+  return appendToData(checked, {
     rest: restPath,
-    pageTitle: 'Projects with technology ' + techName + ' | flashsoft.eu' + pageText,
-    pageDescription: 'Projects using ' + techName + ' by andrei0x309' + pageText
+    pageTitle: `Projects with technology ${techName} | flashsoft.eu${pageText}`,
+    pageDescription: `Projects using ${techName} by andrei0x309${pageText}`
   });
 };

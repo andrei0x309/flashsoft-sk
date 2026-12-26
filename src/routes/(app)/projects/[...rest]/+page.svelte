@@ -41,7 +41,6 @@ let pageUrl = $derived(SveltePage.url.href.replace('http://', 'https://'));
 onMount(() => {
   showSpinner = false;
 });
-
 </script>
 
 <svelte:head>

@@ -8,13 +8,10 @@ let name: string = $state('');
 let message: string = $state('');
 let mailForm: HTMLElement | undefined = $state();
 let spinner: HTMLElement | undefined = $state();
-let hcaptchaElement: HTMLElement | undefined = $state();
 
 let showAlert: boolean = $state(false);
 let alertMsg: string = $state('');
 let alertType: string = $state('error');
-
-let HCScriptEl: HTMLScriptElement;
 
 const showAlertElement = (msg: string, type: string) => {
   showAlert = true;
@@ -40,29 +37,65 @@ const setLoadEmail = (isSending = true) => {
   }
 };
 
+const isValidEmail = (val: string) =>
+  /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/.test(
+    val.trim().toLowerCase()
+  );
+
+const resetCaptcha = () => {
+  (document.querySelector('cap-widget') as unknown as { reset: () => void })?.reset();
+};
+
 const submitEmail = async (event: Event) => {
   event.preventDefault();
   const capToken = (document?.querySelector('form input[name="cap-token"]') as HTMLInputElement)?.value;
 
-  setLoadEmail(true);
-  const data = {
-    email,
-    name,
-    message,
-    capToken
-  };
+  const trimmedEmail = email.trim();
+  const trimmedName = name.trim();
+  const trimmedMessage = message.trim();
+
+  if (!trimmedEmail || !trimmedMessage) {
+    showAlertElement('Please fill in both email and message.', 'error');
+    return;
+  }
+  if (!isValidEmail(trimmedEmail)) {
+    showAlertElement('Please enter a valid email address.', 'error');
+    return;
+  }
+  if (trimmedMessage.length < 10) {
+    showAlertElement('Message is too short (minimum 10 characters).', 'error');
+    return;
+  }
+  if (trimmedMessage.length > 2000) {
+    showAlertElement('Message is too long (maximum 2000 characters).', 'error');
+    return;
+  }
+  if (trimmedName.length > 150) {
+    showAlertElement('Name is too long (maximum 150 characters).', 'error');
+    return;
+  }
+  if (!capToken) {
+    showAlertElement('Please complete the captcha verification first.', 'error');
+    return;
+  }
 
   const recentEmail = localStorage.getItem('recent-email');
   if (recentEmail) {
-    const num = isNaN(parseInt(recentEmail)) ? 0 : parseInt(recentEmail);
-    const date = new Date(num);
-    const now = new Date();
-    if (date.getTime() + 6e5 > now.getTime()) {
+    const num = Number.isNaN(Number.parseInt(recentEmail, 10)) ? 0 : Number.parseInt(recentEmail, 10);
+    if (num + 6e5 > Date.now()) {
       showAlertElement('You sent an email recently', 'error');
-      setLoadEmail(false);
       return;
     }
   }
+
+  setLoadEmail(true);
+  const data = {
+    email: trimmedEmail,
+    name: trimmedName,
+    message: trimmedMessage,
+    capToken
+  };
+
   try {
     const response = await fetch('/api/index/email', {
       method: 'POST',
@@ -72,15 +105,18 @@ const submitEmail = async (event: Event) => {
       body: JSON.stringify(data)
     });
     setLoadEmail(false);
+    resetCaptcha();
+
     if (response.ok) {
-      (document.querySelector('cap-widget') as unknown as { reset: () => void })?.reset()
       showAlertElement('Email sent!', 'success');
-      localStorage.setItem('recent-email', new Date().getTime().toString());
+      localStorage.setItem('recent-email', Date.now().toString());
+      email = '';
+      name = '';
+      message = '';
     } else {
       if (response.status === 400) {
-        await response.json().then((data: any) => {
-          showAlertElement(`Error: ${data?.error}`, 'error');
-        });
+        const errData = await response.json();
+        showAlertElement(`Error: ${errData?.error}`, 'error');
         return;
       }
       if (response.status === 404) {
@@ -90,9 +126,12 @@ const submitEmail = async (event: Event) => {
       showAlertElement('Error: Something went wrong', 'error');
     }
   } catch (error) {
+    setLoadEmail(false);
+    resetCaptcha();
     showAlertElement(`Error: ${error}`, 'error');
   }
 };
+
 
 const initCaptcha = () => {
   if ((window as any).capMount) {

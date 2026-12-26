@@ -60,7 +60,6 @@ async function crawlDirectory(relativePath: string): Promise<string[]> {
   return filePaths;
 }
 
-
 const megaSyncFolder = () => {
   const cmd = [];
   cmd.push('sync');

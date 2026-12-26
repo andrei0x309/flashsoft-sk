@@ -1,16 +1,16 @@
 <script lang="ts">
-  interface Props {
-    segment: string;
-    single?: boolean;
-    filter?: import("svelte").Snippet;
-    search?: import("svelte").Snippet;
-  }
+interface Props {
+  segment: string;
+  single?: boolean;
+  filter?: import('svelte').Snippet;
+  search?: import('svelte').Snippet;
+}
 
-  let { segment, filter, search, single }: Props = $props();
+let { segment, filter, search, single }: Props = $props();
 
-  let logoUrl = $derived(segment === "cert" ? "/certs" : "/projects");
+let logoUrl = $derived(segment === 'cert' ? '/certs' : '/projects');
 
-  const isSingle = $derived(single || false);
+const isSingle = $derived(single || false);
 </script>
 
 <header id="app-header" class="col header">

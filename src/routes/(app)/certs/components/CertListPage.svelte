@@ -1,48 +1,48 @@
 <script lang="ts">
-  import "#/routes/(app)/cert.scss";
-  import { onMount } from "svelte";
-  import { config } from "#/lib/config/config.ts";
-  import CertFilter from "#/routes/(app)/certs/components/CertFilter.svelte";
-  import CertList from "#/routes/(app)/certs/components/CertList.svelte";
-  import CertSearch from "#/routes/(app)/certs/components/CertSearch.svelte";
-  import type { CertData } from "#/routes/(app)/certs/types/cert.ts";
-  import Header from "#/routes/(app)/components/Header.svelte";
-  import { afterNavigate, beforeNavigate } from "$app/navigation";
-  import { page as SveltePage } from "$app/state";
+import '#/routes/(app)/cert.scss';
+import { onMount } from 'svelte';
+import { config } from '#/lib/config/config.ts';
+import CertFilter from '#/routes/(app)/certs/components/CertFilter.svelte';
+import CertList from '#/routes/(app)/certs/components/CertList.svelte';
+import CertSearch from '#/routes/(app)/certs/components/CertSearch.svelte';
+import type { CertData } from '#/routes/(app)/certs/types/cert.ts';
+import Header from '#/routes/(app)/components/Header.svelte';
+import { afterNavigate, beforeNavigate } from '$app/navigation';
+import { page as SveltePage } from '$app/state';
 
-  interface Props {
-    data: CertData;
+interface Props {
+  data: CertData;
+}
+
+let { data }: Props = $props();
+let isLoading = $state(false);
+
+let pagKey = $state(0);
+let page = $derived.by(() => {
+  if (SveltePage.url.href?.includes('page/')) {
+    const pagenum = Number(SveltePage.url.href.split('page/')?.[1]?.split('/')?.[0]);
+    if (pagenum) return pagenum;
   }
+  return data?.res?.page;
+});
 
-  let { data }: Props = $props();
-  let isLoading = $state(false);
+let pageUrl = $derived(SveltePage.url.href.replace('http://', 'https://'));
+beforeNavigate(({ shallow, type }) => {
+  if (shallow && type === 'goto') return;
 
-  let pagKey = $state(0);
-  let page = $derived.by(() => {
-    if (SveltePage.url.href?.includes("page/")) {
-      const pagenum = Number(SveltePage.url.href.split("page/")?.[1]?.split("/")?.[0]);
-      if (pagenum) return pagenum;
-    }
-    return data?.res?.page;
-  });
+  isLoading = true;
+});
 
-  let pageUrl = $derived(SveltePage.url.href.replace("http://", "https://"));
-  beforeNavigate(({ shallow, type }) => {
-    if (shallow && type === "goto") return;
+afterNavigate(({ shallow, type }) => {
+  if (shallow && type === 'goto') return;
 
-    isLoading = true;
-  });
+  pagKey = pagKey + 1;
+  isLoading = false;
+});
 
-  afterNavigate(({ shallow, type }) => {
-    if (shallow && type === "goto") return;
-
-    pagKey = pagKey + 1;
-    isLoading = false;
-  });
-
-  onMount(() => {
-    isLoading = false;
-  });
+onMount(() => {
+  isLoading = false;
+});
 </script>
 
 <svelte:head>

@@ -7,8 +7,8 @@ import { EventEmitter } from 'node:events';
 import fs from 'node:fs/promises';
 
 const process = {
-    on: () => null,
-    once: () => null
+  on: () => null,
+  once: () => null
 };
 
 /**

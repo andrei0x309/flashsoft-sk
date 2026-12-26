@@ -1,5 +1,4 @@
 <script lang="ts">
-
 interface Props {
   class?: string | undefined;
   fill?: string;

@@ -44,29 +44,28 @@ const submitForm = (e: Event) => {
 };
 
 $effect(() => {
-  if (expanded) {
-    if (tags.length < 1) {
-      if (selectedTags.length > 0) {
-        loadingTags = true;
-        fetchTags()
-          .then((data) => {
-            const popularTags = selectedTags.every((tag: any) => {
-              return data.data.includes(tag.tag_id);
-            });
-            if (popularTags) {
-              tags = data?.data ?? [];
-              loadingTags = false;
-            } else {
-              setTags(true);
-            }
-            expanded = true;
-          })
-          .catch((err) => {
+  if (expanded && tags.length < 1) {
+    if (selectedTags.length > 0) {
+      loadingTags = true;
+      fetchTags()
+        .then((data) => {
+          const fetchedTags = data?.data ?? [];
+          const popularTagIds = new Set(fetchedTags.map((t: { tag_id: number }) => t.tag_id));
+          const allSelectedArePopular = selectedTags.every((id: number) => popularTagIds.has(id));
+
+          if (allSelectedArePopular) {
+            tags = fetchedTags;
             loadingTags = false;
-          });
-      } else {
-        setTags(false);
-      }
+          } else {
+            setTags(true);
+          }
+          expanded = true;
+        })
+        .catch(() => {
+          loadingTags = false;
+        });
+    } else {
+      setTags(false);
     }
   }
 });
