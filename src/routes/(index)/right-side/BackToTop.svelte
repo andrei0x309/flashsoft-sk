@@ -1,9 +1,16 @@
 <script lang="ts">
-export let showOnPx = 250;
-let hidden = true;
+
+interface Props {
+  showOnPx?: number;
+}
+
+let { showOnPx = 250 }: Props = $props();
+
+
+let hidden = $state(true);
 
 function goTop() {
-  document.body.scrollIntoView();
+  document.body.scrollIntoView({ behavior: 'smooth' });
 }
 
 function scrollContainer() {

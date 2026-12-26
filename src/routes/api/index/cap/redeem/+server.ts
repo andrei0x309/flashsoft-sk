@@ -1,4 +1,3 @@
-import crypto from 'node:crypto';
 import { getCapInstanceAndState, updateCapState } from '#/lib/index/cap.ts';
 import type { RequestHandler } from './$types';
 
@@ -12,34 +11,14 @@ export const POST: RequestHandler = async ({ request }) => {
     }
 
     const { cap, state } = await getCapInstanceAndState();
-
     const result = await cap.redeemChallenge({ token, solutions });
 
-    const tokenSplit = result?.token?.split(':');
-
-    if (!tokenSplit?.length) {
-      return Response.json({ success: false }, { status: 400 });
-    }
-
-    const tokenHash = crypto.createHash('sha256').update(tokenSplit[1]).digest('hex');
-
-    const keyToken = `${tokenSplit[0]}:${tokenHash}`;
-
     if (result.success) {
-      await updateCapState({
-        challengesList: {
-          ...state.challengesList
-        },
-        tokensList: {
-          ...state.tokensList,
-          [keyToken]: result.expires as number
-        }
-      });
-
+      await updateCapState(state);
       console.info('[cap] Challenge redeemed');
     }
 
-    return Response.json(result);
+    return Response.json(result, { status: result.success ? 200 : 400 });
   } catch (e) {
     console.error(e);
     return Response.json({ success: false }, { status: 400 });

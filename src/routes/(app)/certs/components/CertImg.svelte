@@ -65,7 +65,7 @@ onMount(() => {
 		{:else}
 			<img
 				loading={lazy ? 'lazy' : 'eager'}
-				class={`card-img-top ${loaded ? '' : 'hidden'}}`}
+				class={`card-img-top ${loaded ? '' : 'hidden'}`}
 				width="800"
 				height="600"
 				src={imgSrc}

@@ -1,11 +1,11 @@
 import { supabase } from '#/lib/db-client/supaClientFS.ts';
-import { getCapChallengeConfig, getCapInstanceAndState } from '#/lib/index/cap.ts';
+import { consumeCapToken } from '#/lib/index/cap.ts';
 import { validateEmail } from '#/lib/utils/server/email.ts';
 import { SECRET_EMAIL_ID as EMAIL_ID, SECRET_EMAIL_KEY as EMAIL_SECRET } from '$app/env/private';
 import type { RequestHandler } from './$types';
 
-const EMAIL_API_AUTH = 'https://api.sendpulse.com/oauth/access_token';
-const EMAIL_API_ENDPOINT = 'https://api.sendpulse.com/smtp/emails';
+const EMAIL_API_AUTH = 'https://sendpulse.com';
+const EMAIL_API_ENDPOINT = 'https://sendpulse.com';
 
 export const POST: RequestHandler = async ({ request }) => {
   let name, email, message, capToken;
@@ -14,6 +14,7 @@ export const POST: RequestHandler = async ({ request }) => {
   } catch (_error) {
     return Response.json({ error: 'Invalid JSON' }, { status: 400 });
   }
+
   if (!email || !message) {
     return Response.json({ error: 'Missing required fields, email or message' }, { status: 400 });
   }
@@ -33,15 +34,11 @@ export const POST: RequestHandler = async ({ request }) => {
     return Response.json({ error: 'Invalid email' }, { status: 400 });
   }
 
+  // Validate AND immediately invalidate the CAPTCHA token
   try {
-    const { cap } = await getCapInstanceAndState();
-
-    const validate = await cap.validateToken(capToken, getCapChallengeConfig());
-
-    const { success } = validate;
-
-    if (!success) {
-      return Response.json({ error: 'Invalid captcha' }, { status: 400 });
+    const isValidCaptcha = await consumeCapToken(capToken);
+    if (!isValidCaptcha) {
+      return Response.json({ error: 'Invalid or expired captcha' }, { status: 400 });
     }
   } catch (_error) {
     return Response.json({ error: 'Error validating captcha' }, { status: 500 });
@@ -51,17 +48,19 @@ export const POST: RequestHandler = async ({ request }) => {
     const { data, error } = await supabase.from('fsk_email_token').select('*').eq('id', 1).limit(1);
 
     if (error) {
-      return Response.json({ error: 'Error accesing auth doken email DB' }, { status: 500 });
+      return Response.json({ error: 'Error accessing auth token email DB' }, { status: 500 });
     }
 
     if (!data || !data[0]) {
       return Response.json({ error: 'Access token not found in DB' }, { status: 500 });
     }
 
-    let { token } = data[0];
-    const expiration = Date.now() + 3600000;
+    let token = typeof data[0].token === 'string' ? JSON.parse(data[0].token) : data[0].token;
+    const now = Date.now();
     const oldExpiration = new Date(data[0]?.expiration ?? 0).getTime();
-    if (oldExpiration <= expiration || !token?.access_token) {
+
+    // Refresh only if expired (with a 60s buffer) or missing access_token
+    if (oldExpiration - 60_000 <= now || !token?.access_token) {
       const response = await fetch(EMAIL_API_AUTH, {
         method: 'POST',
         headers: {
@@ -80,10 +79,14 @@ export const POST: RequestHandler = async ({ request }) => {
       }
 
       token = await response.json();
+      const newExpiration = new Date(now + (token.expires_in ?? 3600) * 1000).toISOString();
 
-      const { error } = await supabase.from('fsk_email_token').upsert({ id: 1, token: JSON.stringify(token), expiration: new Date(expiration).toISOString() });
-      if (error) {
-        console.error('Error updating token in DB', JSON.stringify(error));
+      const { error: upsertError } = await supabase
+        .from('fsk_email_token')
+        .upsert({ id: 1, token: JSON.stringify(token), expiration: newExpiration });
+
+      if (upsertError) {
+        console.error('Error updating token in DB', JSON.stringify(upsertError));
       }
     }
 

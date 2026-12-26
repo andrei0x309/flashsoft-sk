@@ -24,7 +24,7 @@ export const load: PageServerLoad = async (rest) => {
         return appendToData(checkData(data), {
           rest: restPath,
           pageTitle: `Projects andrei0x309 | flashsoft.eu |${pageText}`,
-          pageDescription: 'Dev projects TS, Amdroid' + pageText
+          pageDescription: 'Dev projects TS, Android,  Rust, Go, Chrome API ' + pageText
         });
       }
       default: {

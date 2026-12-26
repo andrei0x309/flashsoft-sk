@@ -1,3 +1,4 @@
+// biome-ignore-all lint: ignoring legacy js file
 let workerScript;
 
 // MARK: Widget

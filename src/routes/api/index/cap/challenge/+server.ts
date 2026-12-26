@@ -4,17 +4,8 @@ import type { RequestHandler } from './$types';
 export const POST: RequestHandler = async () => {
   const { cap, state } = await getCapInstanceAndState();
 
-  const newState = cap.createChallenge(getCapChallengeConfig());
-  await updateCapState({
-    challengesList: {
-      ...state.challengesList,
-      [newState.token as string]: {
-        challenge: newState.challenge,
-        token: newState.token,
-        expires: newState.expires
-      }
-    }
-  });
+  const newChallenge = cap.createChallenge(getCapChallengeConfig());
+  await updateCapState(state);
 
-  return Response.json(newState);
+  return Response.json(newChallenge);
 };

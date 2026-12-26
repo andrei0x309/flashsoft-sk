@@ -4,12 +4,12 @@ import type { RequestHandler } from './$types';
 export const prerender = true;
 
 export const GET: RequestHandler = () => {
-  const contnet = fs.readFileSync('_redirects', 'utf8');
+  const content = fs.readFileSync('_redirects', 'utf8');
 
-  return new Response(contnet, {
+  return new Response(content, {
     headers: {
       'Cache-Control': 'max-age=0, s-maxage=3600',
-      'Content-Type': '	text/plain'
+      'Content-Type': 'text/plain'
     },
     status: 200
   });

@@ -42,7 +42,7 @@ export const load: PageServerLoad = async (rest) => {
             .slice(0, 3)
             .filter((e) => !!e)
             .join(' ')}${pageText}`;
-          pageDescription = `Filter for courses and Certsfrom various places, Linkedin, PluralSight, Google, Microsoft, FCC, etc.${pageText}`;
+          pageDescription = `Filter for courses and Certs from various places, Linkedin, PluralSight, Google, Microsoft, FCC, etc.${pageText}`;
         } else {
           data = await loadCerts(page);
           pageTitle = `Courses and Certs | flashsoft.eu${' | ' + pageText}`;

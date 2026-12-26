@@ -13,7 +13,7 @@ const toggeleMenu = () => {
     for (const menuLink of menuLinks as unknown as HTMLElement[]) {
       const timeout = 130 * i;
       setTimeout(() => {
-        menuLink.style.animation = 'menuLinkSlideLeft 0.8s ease-in forwards;';
+        menuLink.style.animation = 'menuLinkSlideLeft 0.8s ease-in forwards';
       }, timeout);
       i++;
     }

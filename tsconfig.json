@@ -6,7 +6,8 @@
     "lib": ["esnext", "webworker"],
     "module": "ESNext",
     "moduleResolution": "Bundler",
-    "types": ["bun", "node", "$app/types"]
+    "types": ["bun", "node", "$app/types"],
+    "checkJs": false
   },
   "include": ["src", "vite.config.js", "playwright.config.ts", "tests"]
 }

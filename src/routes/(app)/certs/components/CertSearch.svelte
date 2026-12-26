@@ -37,7 +37,7 @@
     <span class="icon-caret-down focus:ring-0 focus:ring-offset-0">&nbsp;Search </span>
   </button>
   {#if expanded}
-    <div class="filtercard mt-2 p-2" id="collapse-serach" transition:slide|global>
+    <div class="filtercard mt-2 p-2" id="collapse-search" transition:slide|global>
       <div class="row">
         <div class="grid">
           <form method="post" class="container-fluid search">

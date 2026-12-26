@@ -1,7 +1,6 @@
 <script lang="ts">
 import Lazy from '#/components/Lazy.svelte';
 import { browser } from '$app/env';
-// import { onMount } from 'svelte';
 import AlertEmail from './AlertEmail.svelte';
 
 let email: string = $state('');
@@ -74,6 +73,7 @@ const submitEmail = async (event: Event) => {
     });
     setLoadEmail(false);
     if (response.ok) {
+      (document.querySelector('cap-widget') as unknown as { reset: () => void })?.reset()
       showAlertElement('Email sent!', 'success');
       localStorage.setItem('recent-email', new Date().getTime().toString());
     } else {
@@ -93,37 +93,6 @@ const submitEmail = async (event: Event) => {
     showAlertElement(`Error: ${error}`, 'error');
   }
 };
-
-const renderCaptcha = () => {
-  if (hcaptchaElement && (window as unknown as { hcaptcha: unknown })?.hcaptcha) {
-    (
-      window as unknown as {
-        hcaptcha: {
-          render: (el: HTMLElement, op: { sitekey: string; theme: string }) => void;
-        };
-      }
-    ).hcaptcha.render(hcaptchaElement, {
-      sitekey: 'c529949f-b6e7-4e97-af3a-0ddb0f7c1c5a',
-      theme: 'dark'
-    });
-  }
-};
-
-// 	const config = { attributes: true, childList: true, subtree: true };
-
-// 	const mutationCallback = (mutationList: {type: string}[], observer: unknown) => {
-//   for (const mutation of mutationList) {
-// 	if (mutation.type === "attributes") {
-//       renderCaptcha();
-// 	  (observer as {disconnect: () => void}).disconnect();
-//     }
-//   }
-// };
-
-// const checkForCaptcha = () => {
-// 	const observer = new MutationObserver(mutationCallback);
-// 		observer.observe(HCScriptEl, config);
-// }
 
 const initCaptcha = () => {
   if ((window as any).capMount) {
