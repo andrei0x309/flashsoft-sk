@@ -1,10 +1,33 @@
-import { supabase } from '#/lib/db-client/supaClientFS';
+import { supabase } from '#/lib/db-client/supaClientFS.ts';
 
 const CERT_PATH = 'certs';
 const PROJECT_PATH = 'projects';
 
 export const generatePaths = async () => {
   const paths = [];
+
+  // Run all database reads in a single parallel batch
+  const [
+    certsRes,
+    topTagCountsRes,
+    projectsRes,
+    categoriesRes,
+    techsRes,
+    prjTechLinksRes
+  ] = await Promise.all([
+    supabase.from('fsk_cert').select('id, cert_slug'),
+    supabase.from('fsk_cert_tag_type').select('id, count').in('id', [4, 9, 31]),
+    supabase.from('fsk_prj').select('id, slug, cat_id'),
+    supabase.from('fsk_prj_cat').select('id, slug'),
+    supabase.from('fsk_prj_tech_type').select('id, slug'),
+    supabase.from('fsk_prj_techs').select('tech_id')
+  ]);
+
+  const certs = certsRes.data ?? [];
+  const projects = projectsRes.data ?? [];
+  const categories = categoriesRes.data ?? [];
+  const techs = techsRes.data ?? [];
+  const prjTechLinks = prjTechLinksRes.data ?? [];
 
   // Front page
   paths.push({
@@ -13,103 +36,100 @@ export const generatePaths = async () => {
     changefreq: 'weekly'
   });
 
-  // Cert
+  // Certs main
   paths.push({
     url: CERT_PATH,
     priority: '0.7'
   });
 
-  // Single
-  let { data } = await supabase.from('fsk_cert').select('id, cert_name, cert_slug');
-  for (const cert of data ?? []) {
+  // Single certs
+  for (const cert of certs) {
     paths.push({
       url: `${CERT_PATH}/view/${cert.cert_slug}`,
       priority: '0.6'
     });
   }
-  // Default pages
-  let count = await supabase.from('fsk_cert').select('*', { count: 'exact', head: true });
-  let page = Math.ceil((count?.count ?? 0) / 9);
-  for (let i = 1; i <= page; i++) {
+
+  // Cert pagination pages
+  const certTotalPages = Math.ceil(certs.length / 9);
+  for (let i = 1; i <= certTotalPages; i++) {
     paths.push({
       url: `${CERT_PATH}/page/${i}`,
       priority: '0.5'
     });
   }
-  // Top 3 tags
-  const topTags = [
-    {
-      count: 86,
-      tag_id: 4,
-      name: 'BackEnd'
-    },
-    {
-      count: 77,
-      tag_id: 9,
-      name: 'Vanilla Javascript'
-    },
-    {
-      count: 43,
-      tag_id: 31,
-      name: 'Programming Patterns'
-    }
-  ];
-  for (const tag of topTags) {
-    count = await supabase
-      .from('fsk_cert')
-      .select(
-        `tags:fsk_cert_tag_type!inner(
-            id
-        )`,
-        { count: 'exact', head: true }
-      )
-      .in('fsk_cert_tag_type.id', [tag.tag_id]);
-    page = Math.ceil((count?.count ?? 0) / 9);
-    for (let i = 1; i <= page; i++) {
+
+  // Top 3 cert tags (uses the precomputed `count` column on fsk_cert_tag_type)
+  for (const tag of topTagCountsRes.data ?? []) {
+    const tagTotalPages = Math.ceil((tag.count ?? 0) / 9);
+    for (let i = 1; i <= tagTotalPages; i++) {
       paths.push({
-        url: `${CERT_PATH}/filter/tags/${tag.tag_id}/tags/page/${i}`,
+        url: `${CERT_PATH}/filter/tags/${tag.id}/tags/page/${i}`,
         priority: '0.5'
       });
     }
   }
 
-  // Projects
+  // Projects main
   paths.push({
     url: PROJECT_PATH,
     priority: '0.9'
   });
-  // Single
-  const { data: projectData } = await supabase.from('fsk_prj').select('id, title, slug');
 
-  for (const project of projectData ?? []) {
+  // Single projects + tally category counts in memory
+  const catCounts = new Map<number, number>();
+  for (const project of projects) {
     paths.push({
       url: `${PROJECT_PATH}/view/${project.slug}`,
       priority: '0.8'
     });
+
+    if (project.cat_id) {
+      catCounts.set(project.cat_id, (catCounts.get(project.cat_id) ?? 0) + 1);
+    }
   }
 
-  // Category
-  const { data: categories } = await supabase.from('fsk_prj_cat').select('id, name, slug');
-  for (const category of categories ?? []) {
+  // Categories & paginated category pages
+  for (const category of categories) {
     paths.push({
       url: `${PROJECT_PATH}/category/${category.slug}`,
       priority: '0.7'
     });
+
+    const catTotalPages = Math.ceil((catCounts.get(category.id) ?? 0) / 12);
+    for (let i = 2; i <= catTotalPages; i++) {
+      paths.push({
+        url: `${PROJECT_PATH}/category/${category.slug}/page/${i}`,
+        priority: '0.5'
+      });
+    }
   }
 
-  // Tags
-  const { data: techs } = await supabase.from('fsk_prj_tech_type').select('slug');
-  for (const tech of techs ?? []) {
+  // Tally technology counts in memory
+  const techCounts = new Map<number, number>();
+  for (const link of prjTechLinks) {
+    techCounts.set(link.tech_id, (techCounts.get(link.tech_id) ?? 0) + 1);
+  }
+
+  // Technologies & paginated technology pages
+  for (const tech of techs) {
     paths.push({
       url: `${PROJECT_PATH}/technology/${tech.slug}`,
       priority: '0.6'
     });
+
+    const techTotalPages = Math.ceil((techCounts.get(tech.id) ?? 0) / 12);
+    for (let i = 2; i <= techTotalPages; i++) {
+      paths.push({
+        url: `${PROJECT_PATH}/technology/${tech.slug}/page/${i}`,
+        priority: '0.5'
+      });
+    }
   }
 
-  // Default pages
-  count = await supabase.from('fsk_prj').select('*', { count: 'exact', head: true });
-  page = Math.ceil((count?.count ?? 0) / 12);
-  for (let i = 1; i <= page; i++) {
+  // Default project pagination pages
+  const prjTotalPages = Math.ceil(projects.length / 12);
+  for (let i = 1; i <= prjTotalPages; i++) {
     paths.push({
       url: `${PROJECT_PATH}/page/${i}`,
       priority: '0.5'
