@@ -1,6 +1,12 @@
 # Change Log
 
-<!-- last-commit: 1c5cf105e053839c4790ce0464c5b0cdfa4818e0 -->
+<!-- last-commit: 700b4571abbc59f2a84f316aca6013661c997ad3 -->
+
+## dev/10 - 12/29/2026
+
+### Refactors
+
+- standardize formatting in changelog.yml, README.md, and various TypeScript files; optimize code readability
 
 ## dev/10 - 12/29/2026
 
