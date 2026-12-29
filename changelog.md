@@ -1,6 +1,12 @@
 # Change Log
 
-<!-- last-commit: a5c99b1c5874a8d5541b03eb4f7fe942e62c753f -->
+<!-- last-commit: dc96b3e641d1c8bb18c4b5afef33cd6f5af75a6b -->
+
+## main - 12/29/2026
+
+### Refactors
+
+- allow cloudflare to manage robots.txt
 
 ## dev/10 - 12/29/2026
 
