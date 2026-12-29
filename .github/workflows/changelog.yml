@@ -1,0 +1,40 @@
+name: Update Changelog
+
+on:
+  push:
+    branches:
+      - main
+      - 'dev/*'
+    paths-ignore:
+      - 'changelog.md'
+
+permissions:
+  contents: write
+
+jobs:
+  changelog:
+    # Extra safeguard against infinite commit loops
+    if: "!contains(github.event.head_commit.message, 'chore(changelog)')"
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Update changelog.md
+        run: bun run changelog
+
+      - name: Commit and push changelog
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
+          git add changelog.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(changelog): update changelog [skip ci]"
+            git push
+          fi

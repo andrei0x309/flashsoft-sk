@@ -12,7 +12,9 @@
     "test:unit": "vitest",
     "lint": "bun x biome lint --write",
     "format": "bun x biome format --write",
-    "rewrite-history": "git filter-repo --paths-from-file files-to-remove.txt --invert-paths --force"
+    "rewrite-history": "git filter-repo --paths-from-file files-to-remove.txt --invert-paths --force",
+    "changelog": "bun run scripts/update-changelog.ts",
+    "release": "bun run changelog && git add changelog.md && git commit -m \"chore(changelog): update changelog\""
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.4",
