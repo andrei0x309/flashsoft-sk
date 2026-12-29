@@ -1,104 +1,121 @@
 import crypto from 'node:crypto';
-import { getDiffFromNow } from '#/lib/common/misc.ts';
 import { supabase } from '#/lib/db-client/supaClientFS.ts';
+import { runInBackground } from '#/lib/utils/server/background.ts';
 import { Cap } from '#/lib/vendor/cap-server.ts';
 
-export interface CapState {
-  challengesList: Record<
-    string,
-    {
-      challenge: [string, string][];
-      token: string;
-      expires: number;
-    }
-  >;
-  tokensList: Record<string, number>;
-}
+let lastCleanupAt = 0;
+const CLEANUP_INTERVAL_MS = 10 * 60 * 1000; // 10 minutes
 
-export const loadCapState = async (): Promise<CapState | null> => {
-  try {
-    const { data } = await supabase.from('fsk_store').select('*').eq('name', 'capState').single();
-    if (!data || getDiffFromNow(data.updated_at, 'minutes') > 20) {
-      return null;
+export const getCapChallengeConfig = () => ({
+  challengeCount: 30,
+  challengeSize: 28,
+  challengeDifficulty: 4,
+  expiresMs: 900_000,
+  store: true
+});
+
+/**
+ * Periodically removes expired challenges and tokens from `fsk_cap` in the background
+ * so the table doesn't grow indefinitely without slowing down user requests.
+ */
+const scheduleCapCleanup = (platform?: App.Platform) => {
+  const now = Date.now();
+  if (now - lastCleanupAt < CLEANUP_INTERVAL_MS) return;
+
+  lastCleanupAt = now;
+
+  // Run cleanup via setTimeout + waitUntil so Netlify Edge does not kill the DELETE
+  // query after returning the CAPTCHA challenge response to the client.
+  runInBackground(async () => {
+    const { error } = await supabase.from('fsk_cap').delete().lt('expires_at', Date.now());
+    if (error) {
+      console.error('[cap] Failed to clean up expired rows:', error);
     }
-    return data.value_json as CapState;
-  } catch (_e) {
-    return null;
-  }
+  }, platform);
 };
 
-export const updateCapState = async (state: CapState) => {
-  try {
-    const now = Date.now();
-    const newState: CapState = {
-      challengesList: {},
-      tokensList: {}
-    };
+export const createAndStoreChallenge = async (platform?: App.Platform) => {
+  const cap = new Cap({ noFSState: true });
+  const generated = cap.createChallenge(getCapChallengeConfig());
 
-    for (const [key, val] of Object.entries(state.challengesList ?? {})) {
-      if (Number(val.expires) > now) {
-        newState.challengesList[key] = val;
-      }
-    }
-
-    for (const [key, expires] of Object.entries(state.tokensList ?? {})) {
-      if (Number(expires) > now) {
-        newState.tokensList[key] = expires;
-      }
-    }
-
-    await supabase.from('fsk_store').upsert({
-      name: 'capState',
-      value_json: newState,
-      updated_at: new Date().toISOString()
+  if (generated.token) {
+    await supabase.from('fsk_cap').insert({
+      key: generated.token,
+      type: 'challenge',
+      payload: generated.challenge,
+      expires_at: generated.expires
     });
-  } catch (e) {
-    console.error('Failed to update capState:', e);
   }
+
+  scheduleCapCleanup(platform);
+
+  return generated;
 };
 
-export const getCapChallengeConfig = () => {
-  return {
-    challengeCount: 30,
-    challengeSize: 28,
-    challengeDifficulty: 4,
-    expiresMs: 900000,
-    store: true
-  };
-};
+export const redeemAndStoreChallenge = async (token: string, solutions: [string, string, string][]) => {
+  const { data: row } = await supabase
+    .from('fsk_cap')
+    .delete()
+    .eq('key', token)
+    .eq('type', 'challenge')
+    .select('*')
+    .single();
 
-export const getCapInstanceAndState = async () => {
-  const defaultState: CapState = {
-    challengesList: {},
-    tokensList: {}
-  };
+  if (!row || Number(row.expires_at) < Date.now()) {
+    return { success: false, message: 'Challenge expired' };
+  }
 
-  const state = (await loadCapState()) || defaultState;
+  const cap = new Cap({
+    noFSState: true,
+    state: {
+      challengesList: {
+        [token]: {
+          challenge: row.payload,
+          expires: Number(row.expires_at),
+          token
+        }
+      },
+      tokensList: {}
+    }
+  });
 
-  return {
-    cap: new Cap({
-      state: state as any,
-      noFSState: true
-    }),
-    state
-  };
+  const result = await cap.redeemChallenge({ token, solutions });
+
+  if (result.success && result.token && result.expires) {
+    const [id, vertoken] = result.token.split(':');
+    const hash = crypto.createHash('sha256').update(vertoken).digest('hex');
+
+    await supabase.from('fsk_cap').insert({
+      key: `${id}:${hash}`,
+      type: 'token',
+      payload: null,
+      expires_at: result.expires
+    });
+  }
+
+  return result;
 };
 
 export const consumeCapToken = async (capToken: string): Promise<boolean> => {
-  if (!capToken || !capToken.includes(':')) return false;
+  if (!capToken || typeof capToken !== 'string') return false;
 
-  const { cap, state } = await getCapInstanceAndState();
-  const { success } = await cap.validateToken(capToken, { keepToken: false });
-
-  if (!success) return false;
-
-  // Compute the storage key and delete it so the token cannot be reused
   const [id, vertoken] = capToken.split(':');
+  if (!id || !vertoken) return false;
+
   const hash = crypto.createHash('sha256').update(vertoken).digest('hex');
   const key = `${id}:${hash}`;
 
-  delete state.tokensList[key];
-  await updateCapState(state);
+  const { data: row } = await supabase
+    .from('fsk_cap')
+    .delete()
+    .eq('key', key)
+    .eq('type', 'token')
+    .select('expires_at')
+    .single();
+
+  if (!row || Number(row.expires_at) < Date.now()) {
+    return false;
+  }
 
   return true;
 };

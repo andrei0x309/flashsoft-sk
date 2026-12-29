@@ -1,6 +1,7 @@
 import { error } from '@sveltejs/kit';
 import { load as cheerioLoad } from 'cheerio/slim';
 import { supabase } from '#/lib/db-client/supaClientFS.ts';
+import { runInBackground } from '#/lib/utils/server/background.ts';
 import type { PageServerLoad } from './$types';
 
 const CACHE_TTL_MS = 1000 * 60 * 60 * 6; // 6 hours
@@ -55,34 +56,26 @@ const updateContributions = async () => {
   return { html, updated_at };
 };
 
-export const load: PageServerLoad = async () => {
+export const load: PageServerLoad = async ({ platform }) => {
   try {
     const res = await supabase.from('fsk_github_contributions').select('html, updated_at').eq('id', 1);
 
     const updated_at = res.data?.[0]?.updated_at;
-    let html = res.data?.[0]?.html;
+    let html = res.data?.[0]?.html ?? '';
 
-    const hasValidCache = Boolean(html && html !== '');
+    const hasValidCache = Boolean(html);
     const isExpired = !updated_at || Date.now() - new Date(updated_at).getTime() > CACHE_TTL_MS;
 
-    if (!hasValidCache || isExpired) {
-      try {
-        const fresh = await updateContributions();
-        if (fresh.html) {
-          html = fresh.html;
-        }
-      } catch (fetchErr) {
-        console.error('Error updating GitHub contributions:', fetchErr);
-        // Fall back to existing cached HTML if GitHub fails
-        if (!hasValidCache) {
-          throw fetchErr;
-        }
-      }
+    if (!hasValidCache) {
+      const fresh = await updateContributions();
+      html = fresh.html;
+    } else if (isExpired) {
+      runInBackground(async () => {
+        await updateContributions();
+      }, platform);
     }
 
-    return {
-      html: html && html !== '' ? html : ''
-    };
+    return { html };
   } catch (e) {
     console.error(e);
     error(500, 'Internal Server Error');

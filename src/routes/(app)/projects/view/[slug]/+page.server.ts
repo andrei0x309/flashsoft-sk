@@ -1,13 +1,21 @@
 import { loadProject } from '#/lib/projects/projects.ts';
-import { appendToData, checkData } from '#/lib/utils/page.ts';
+import { appendToData, checkData, error } from '#/lib/utils/page.ts';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async (rest) => {
-  const slug = rest.params.slug;
+export const load: PageServerLoad = async ({ params }) => {
+  const slug = params.slug;
   const data = await loadProject(slug);
-  return appendToData(checkData(data), {
-    rest: '/projects/' + slug,
-    pageTitle: `${data?.res?.data?.[0]?.title ?? 'N\\A'} | andrei0x309`,
-    pageDescription: `${data?.res?.data?.[0]?.short_description ?? 'Description of this project is missing'}`
+  const checked = checkData(data) as { res?: { data?: any[]; error?: unknown } };
+
+  if (checked.res?.error || !checked.res?.data?.length) {
+    throw error(404, 'Not found');
+  }
+
+  const project = checked.res.data[0];
+
+  return appendToData(checked, {
+    rest: `/projects/${slug}`,
+    pageTitle: `${project.title} | andrei0x309`,
+    pageDescription: project.short_description || `Project details for ${project.title}`
   });
 };

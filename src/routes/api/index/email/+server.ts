@@ -1,5 +1,6 @@
 import { supabase } from '#/lib/db-client/supaClientFS.ts';
 import { consumeCapToken } from '#/lib/index/cap.ts';
+import { runInBackground } from '#/lib/utils/server/background.ts';
 import { validateEmail } from '#/lib/utils/server/email.ts';
 import { SECRET_EMAIL_ID as EMAIL_ID, SECRET_EMAIL_KEY as EMAIL_SECRET } from '$app/env/private';
 import type { RequestHandler } from './$types';
@@ -7,7 +8,7 @@ import type { RequestHandler } from './$types';
 const EMAIL_API_AUTH = 'https://api.sendpulse.com/oauth/access_token';
 const EMAIL_API_ENDPOINT = 'https://api.sendpulse.com/smtp/emails';
 
-export const POST: RequestHandler = async ({ request }) => {
+export const POST: RequestHandler = async ({ request, platform }) => {
   let name, email, message, capToken;
   try {
     ({ name, email, message, capToken } = await request.json());
@@ -27,7 +28,7 @@ export const POST: RequestHandler = async ({ request }) => {
   if (message.length < 10) {
     return Response.json({ error: 'Message too short' }, { status: 400 });
   }
-  if (name?.length > 150) {
+  if ((name?.length ?? 0) > 150) {
     return Response.json({ error: 'Name too long' }, { status: 400 });
   }
   if (!validateEmail(email)) {
@@ -118,9 +119,12 @@ export const POST: RequestHandler = async ({ request }) => {
       return Response.json({ error: 'Error Sending email to API' }, { status: 500 });
     }
 
-    setTimeout(async () => {
-      await supabase.from('fsk_email_copy').insert({ json: JSON.stringify(emailMessage) });
-    }, 50);
+    runInBackground(
+      async () => {
+        await supabase.from('fsk_email_copy').insert({ json: JSON.stringify(emailMessage) });
+      },
+      platform,
+    );
 
     return Response.json({ data: 'ok' }, { status: 200 });
   } catch (e) {
