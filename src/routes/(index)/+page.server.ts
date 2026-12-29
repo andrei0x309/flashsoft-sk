@@ -1,4 +1,3 @@
-import { error } from '@sveltejs/kit';
 import { load as cheerioLoad } from 'cheerio/slim';
 import { supabase } from '#/lib/db-client/supaClientFS.ts';
 import { runInBackground } from '#/lib/utils/server/background.ts';

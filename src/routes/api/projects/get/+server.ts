@@ -1,4 +1,3 @@
-// import { error } from '@sveltejs/kit';
 import { supabase } from '#/lib/db-client/supaClientFS.ts';
 import type { RequestHandler } from './$types';
 
