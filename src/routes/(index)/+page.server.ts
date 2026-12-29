@@ -77,7 +77,8 @@ export const load: PageServerLoad = async ({ platform }) => {
 
     return { html };
   } catch (e) {
-    console.error(e);
-    error(500, 'Internal Server Error');
+    console.error('Failed to load GitHub contributions:', e);
+    // Render the home page without the contributions widget rather than crashing with 500
+    return { html: '' };
   }
 };

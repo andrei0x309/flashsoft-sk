@@ -99,11 +99,11 @@ const pageUrl = SveltePage.url.href.replace('http://', 'https://');
     }
 
     :global(img) {
-      max-width: 100%
+      max-width: 100%;
     }
 
     :global(figure) {
-      max-width: 100%
+      max-width: 100%;
     }
 
     :global(.card-body){

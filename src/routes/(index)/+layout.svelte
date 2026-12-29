@@ -1,6 +1,7 @@
 <script lang="ts">
 import { onMount } from 'svelte';
 import { analyticsCode } from '#lib/utils/analytics.ts';
+import { dev } from '$app/env';
 import '../tailwind.css';
 import './style.scss';
 
@@ -11,7 +12,7 @@ interface Props {
 let { children }: Props = $props();
 
 onMount(() => {
-  if ('serviceWorker' in navigator) {
+  if (!dev && 'serviceWorker' in navigator) {
     navigator.serviceWorker
       .register('/sw.js')
       .then((reg) => console.log('Service Worker registered successfully scope:', reg.scope))

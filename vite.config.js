@@ -5,6 +5,12 @@ import preprocess from 'svelte-preprocess';
 
 /** @type {import('vite').UserConfig} */
 const config = {
+  test: {
+    include: ['tests/**/*.test.ts']
+  },
+  server: {
+    host: true
+  },
   build: {},
   define: {
     __DATE__: `'${new Date().toISOString()}'`,
