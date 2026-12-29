@@ -1,6 +1,12 @@
 # Change Log
 
-<!-- last-commit: 700b4571abbc59f2a84f316aca6013661c997ad3 -->
+<!-- last-commit: a5c99b1c5874a8d5541b03eb4f7fe942e62c753f -->
+
+## dev/10 - 12/29/2026
+
+### Refactors
+
+- remove unused import statements from +page.server.ts and +server.ts
 
 ## dev/10 - 12/29/2026
 
