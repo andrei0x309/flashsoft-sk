@@ -1,7 +1,6 @@
 export const renderRobots = () => {
   return `User-agent: *
-  Content-Signal: search=yes,ai-input=yes,ai-train=yes,use=full
-  Allow: /
+Disallow:
 
-  Sitemap: https://flashsoft.eu/sitemap.xml`;
+Sitemap: https://flashsoft.eu/sitemap.xml`;
 };
