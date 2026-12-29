@@ -7,68 +7,47 @@ type PostgesQueryBuilderSelect = ReturnType<PostgesQueryBuilder['select']>;
 
 export const loadFilteredCerts = async (page = 1, tag_ids: number[]) => {
   try {
-    const countDb = supabase.from('fsk_cert_tag_type').select('count').in('id', tag_ids);
-
-    const resDb = supabase
+    const res = await supabase
       .from('fsk_cert')
-      .select(`
-    id,
-    tags:fsk_cert_tag_type!inner(
+      .select(
+        `
         id,
-        name
-    )
-    `)
+        cert_name,
+        cert_description,
+        cert_file_name,
+        cert_feature_image,
+        cert_slug,
+        weight,
+        cat:fsk_cert_cat(
+          cat_name,
+          cat_icon_name
+        ),
+        tags:fsk_cert_tag_type!inner(
+          id,
+          name
+        )
+        `,
+        { count: 'exact' }
+      )
       .in('fsk_cert_tag_type.id', tag_ids)
+      .order('weight', { ascending: false, nullsFirst: false })
       .order('id', { ascending: false })
       .range((page - 1) * 9, page * 9 - 1);
-    let count;
-    let res;
-    [count, res] = await Promise.all([countDb, resDb]);
-    if (count?.data) {
-      count = (count.data as unknown as [{ count: number }]).reduce((a, b) => a + b.count, 0);
-    } else {
-      count = 0;
-    }
 
-    const ids = res.data?.map((r: { id: number }) => r.id);
-    if (!ids) {
+    if (res.error) return null;
+
+    const totalPages = Math.ceil((res.count ?? 0) / 9);
+    if (page > totalPages && totalPages > 0) {
       return -1;
     }
 
-    res = await supabase
-      .from('fsk_cert')
-      .select(`
-    id,
-    cert_name,
-    cert_description,
-    cert_file_name,
-    cert_feature_image,
-    cert_slug,
-    weight,
-    cat:fsk_cert_cat(
-        cat_name,
-        cat_icon_name
-    ),
-    tags:fsk_cert_tag_type!inner(
-        id,
-        name
-    )
-    `)
-      .in('id', ids)
-      .order('weight', { ascending: false })
-      .order('id', { ascending: false });
     (res as unknown as { page: number }).page = page;
-    (res as unknown as { totalPages: number }).totalPages = Math.ceil((count ?? 0) / 9);
+    (res as unknown as { totalPages: number }).totalPages = totalPages;
     (res as unknown as { tag_ids: number[] }).tag_ids = tag_ids;
 
-    if (page > (res as unknown as { totalPages: number }).totalPages) {
-      return -1;
-    }
-
-    return {
-      res
-    };
+    return { res };
   } catch (e) {
+    console.error(e);
     return null;
   }
 };

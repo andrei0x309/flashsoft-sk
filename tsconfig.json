@@ -9,5 +9,5 @@
     "types": ["bun", "node", "$app/types"],
     "checkJs": false
   },
-  "include": ["src", "vite.config.js", "playwright.config.ts", "tests"]
+  "include": ["src", "vite.config.js", "scripts", "tests"]
 }

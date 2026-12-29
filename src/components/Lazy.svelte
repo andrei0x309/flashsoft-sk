@@ -1,30 +1,29 @@
 <script lang="ts">
-import { onDestroy, onMount } from 'svelte';
+import type { Snippet } from 'svelte';
 import { fade } from 'svelte/transition';
+
 interface Props {
-  children?: import('svelte').Snippet;
+  children?: Snippet;
 }
 
 let { children }: Props = $props();
 
 let loaded = $state(false);
-let root: HTMLElement | undefined = $state();
+let root = $state<HTMLElement>();
 
-let observer = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
-    if (entry.isIntersecting) {
+$effect(() => {
+  if (!root || loaded) return;
+
+  const observer = new IntersectionObserver((entries) => {
+    if (entries.some((entry) => entry.isIntersecting)) {
       loaded = true;
       observer.disconnect();
     }
   });
-});
 
-onMount(() => {
-  observer.observe(root as Element);
-});
+  observer.observe(root);
 
-onDestroy(() => {
-  observer.disconnect();
+  return () => observer.disconnect();
 });
 </script>
 

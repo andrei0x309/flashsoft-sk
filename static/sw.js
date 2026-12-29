@@ -61,7 +61,7 @@ self.addEventListener('fetch', (event) => {
           })
           .catch(() => cached);
 
-        return cached || fetched;
+          return cached || fetched.then((res) => res || Response.error());
       })
     );
   }

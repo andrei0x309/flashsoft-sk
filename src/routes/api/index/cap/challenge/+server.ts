@@ -1,11 +1,7 @@
-import { getCapChallengeConfig, getCapInstanceAndState, updateCapState } from '#/lib/index/cap.ts';
+import { createAndStoreChallenge } from '#/lib/index/cap.ts';
 import type { RequestHandler } from './$types';
 
-export const POST: RequestHandler = async () => {
-  const { cap, state } = await getCapInstanceAndState();
-
-  const newChallenge = cap.createChallenge(getCapChallengeConfig());
-  await updateCapState(state);
-
+export const POST: RequestHandler = async ({ platform }) => {
+  const newChallenge = await createAndStoreChallenge(platform);
   return Response.json(newChallenge);
 };

@@ -1,5 +1,29 @@
 # Change Log
 
+<!-- last-commit: a5c99b1c5874a8d5541b03eb4f7fe942e62c753f -->
+
+## dev/10 - 12/29/2026
+
+### Refactors
+
+- remove unused import statements from +page.server.ts and +server.ts
+
+## dev/10 - 12/29/2026
+
+### Refactors
+
+- standardize formatting in changelog.yml, README.md, and various TypeScript files; optimize code readability
+
+## dev/10 - 12/29/2026
+
+### Features
+
+- update README with project features and local development instructions; add changelog automation script and workflow
+
+### Refactors
+
+- migrate from Playwright to Bun for testing, update service worker registration logic, and clean up unused test files
+
 ## dev/2 - 10/27/2026
 
 - refactored sitemap generation

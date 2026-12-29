@@ -1,4 +1,3 @@
-// import { error } from '@sveltejs/kit';
 import { supabase } from '#/lib/db-client/supaClientFS.ts';
 import type { RequestHandler } from './$types';
 
@@ -26,10 +25,12 @@ export const GET: RequestHandler = async ({ url }) => {
       .range((page - 1) * 4, page * 4 - 1);
 
     const [count, res] = await Promise.all([countDb, resDb]);
-    (res as unknown as { page: number }).page = page;
-    (res as unknown as { totalPages: number }).totalPages = (count?.count ?? 0) / 4;
 
-    if (page > (res as unknown as { totalPages: number }).totalPages) {
+    const totalPages = Math.ceil((count?.count ?? 0) / 4);
+    (res as unknown as { page: number }).page = page;
+    (res as unknown as { totalPages: number }).totalPages = totalPages;
+
+    if (page > totalPages && totalPages > 0) {
       return Response.json({ error: 'Not found' }, { status: 404 });
     }
 

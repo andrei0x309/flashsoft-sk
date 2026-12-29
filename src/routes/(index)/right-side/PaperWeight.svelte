@@ -14,7 +14,6 @@
     position: absolute;
     top: 1.4rem;
     right: 1rem;
-    transform: rotate(170);
     z-index: 100;
   }
   
