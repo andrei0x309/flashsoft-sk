@@ -119,12 +119,9 @@ export const POST: RequestHandler = async ({ request, platform }) => {
       return Response.json({ error: 'Error Sending email to API' }, { status: 500 });
     }
 
-    runInBackground(
-      async () => {
-        await supabase.from('fsk_email_copy').insert({ json: JSON.stringify(emailMessage) });
-      },
-      platform,
-    );
+    runInBackground(async () => {
+      await supabase.from('fsk_email_copy').insert({ json: JSON.stringify(emailMessage) });
+    }, platform);
 
     return Response.json({ data: 'ok' }, { status: 200 });
   } catch (e) {

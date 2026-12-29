@@ -26,7 +26,7 @@ export const GET: RequestHandler = async ({ url }) => {
       .range((page - 1) * 4, page * 4 - 1);
 
     const [count, res] = await Promise.all([countDb, resDb]);
-    
+
     const totalPages = Math.ceil((count?.count ?? 0) / 4);
     (res as unknown as { page: number }).page = page;
     (res as unknown as { totalPages: number }).totalPages = totalPages;

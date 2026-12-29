@@ -21,15 +21,15 @@ Built with **SvelteKit (v3)**, **Svelte 5**, **Tailwind CSS v4**, **Supabase**, 
 
 Explore the full list of open-source and personal projects at [https://flashsoft.eu/projects](https://flashsoft.eu/projects):
 
-| Project | Category | Description | Stack |
-| :--- | :--- | :--- | :--- |
-| **Clear Wallet** | Browser Extension | Open-source EVM privacy-focused wallet with Farcaster actions. | Vue, Ionic, Ethers, Web3 |
-| **Brave Detection Block** | Browser Extension | Prevents websites from detecting Brave browser properties. | JavaScript, Web Browser API |
-| **Clear 2FA Authenticator** | Browser Extension | Manage and store two-factor authentication (2FA) tokens locally. | Vue, TypeScript, Web Browser API |
-| **ScrubRS** | Desktop | Lightweight Windows file and folder shredder with content overwriting and name obfuscation. | Rust, egui, Windows |
-| **SvelteKit Web Blog** | Web Dev | Open-source SSR blog engine with admin panel powering `blog.flashsoft.eu`. | SvelteKit, TypeScript, Tailwind CSS |
-| **Network Auto Disconnect** | Mobile / Libraries | Rooted Android utility to automatically disconnect Wi-Fi or mobile data after a timer. | Kotlin, Android |
-| **Farcaster Snapchain Utils** | Libraries | NPM library for interacting with a Farcaster Snapchain node. | TypeScript, Bun, Web3 |
+| Project                       | Category           | Description                                                                                 | Stack                               |
+| :---------------------------- | :----------------- | :------------------------------------------------------------------------------------------ | :---------------------------------- |
+| **Clear Wallet**              | Browser Extension  | Open-source EVM privacy-focused wallet with Farcaster actions.                              | Vue, Ionic, Ethers, Web3            |
+| **Brave Detection Block**     | Browser Extension  | Prevents websites from detecting Brave browser properties.                                  | JavaScript, Web Browser API         |
+| **Clear 2FA Authenticator**   | Browser Extension  | Manage and store two-factor authentication (2FA) tokens locally.                            | Vue, TypeScript, Web Browser API    |
+| **ScrubRS**                   | Desktop            | Lightweight Windows file and folder shredder with content overwriting and name obfuscation. | Rust, egui, Windows                 |
+| **SvelteKit Web Blog**        | Web Dev            | Open-source SSR blog engine with admin panel powering `blog.flashsoft.eu`.                  | SvelteKit, TypeScript, Tailwind CSS |
+| **Network Auto Disconnect**   | Mobile / Libraries | Rooted Android utility to automatically disconnect Wi-Fi or mobile data after a timer.      | Kotlin, Android                     |
+| **Farcaster Snapchain Utils** | Libraries          | NPM library for interacting with a Farcaster Snapchain node.                                | TypeScript, Bun, Web3               |
 
 ## Local Development
 

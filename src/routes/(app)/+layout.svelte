@@ -6,7 +6,6 @@ import '../tailwind.css';
 import Status from '#/routes/(index)/left-side/Status.svelte';
 import BackToTop from '#/routes/(index)/right-side/BackToTop.svelte';
 
-
 interface Props {
   children?: import('svelte').Snippet;
 }

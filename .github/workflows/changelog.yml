@@ -4,9 +4,9 @@ on:
   push:
     branches:
       - main
-      - 'dev/*'
+      - "dev/*"
     paths-ignore:
-      - 'changelog.md'
+      - "changelog.md"
 
 permissions:
   contents: write

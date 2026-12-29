@@ -15,9 +15,12 @@ const toggleMenu = () => {
   const menuLinks = sideMenu.querySelectorAll<HTMLElement>('.sidebar-menu-nav .sidemenu');
 
   menuLinks.forEach((menuLink, idx) => {
-    setTimeout(() => {
-      menuLink.style.animation = 'menuLinkSlideLeft 0.8s ease-in forwards';
-    }, 130 * (idx + 1));
+    setTimeout(
+      () => {
+        menuLink.style.animation = 'menuLinkSlideLeft 0.8s ease-in forwards';
+      },
+      130 * (idx + 1)
+    );
   });
 };
 

@@ -132,7 +132,6 @@ const submitEmail = async (event: Event) => {
   }
 };
 
-
 const initCaptcha = () => {
   if ((window as any).capMount) {
     (window as any).capMount();

@@ -53,13 +53,7 @@ export const createAndStoreChallenge = async (platform?: App.Platform) => {
 };
 
 export const redeemAndStoreChallenge = async (token: string, solutions: [string, string, string][]) => {
-  const { data: row } = await supabase
-    .from('fsk_cap')
-    .delete()
-    .eq('key', token)
-    .eq('type', 'challenge')
-    .select('*')
-    .single();
+  const { data: row } = await supabase.from('fsk_cap').delete().eq('key', token).eq('type', 'challenge').select('*').single();
 
   if (!row || Number(row.expires_at) < Date.now()) {
     return { success: false, message: 'Challenge expired' };
@@ -105,13 +99,7 @@ export const consumeCapToken = async (capToken: string): Promise<boolean> => {
   const hash = crypto.createHash('sha256').update(vertoken).digest('hex');
   const key = `${id}:${hash}`;
 
-  const { data: row } = await supabase
-    .from('fsk_cap')
-    .delete()
-    .eq('key', key)
-    .eq('type', 'token')
-    .select('expires_at')
-    .single();
+  const { data: row } = await supabase.from('fsk_cap').delete().eq('key', key).eq('type', 'token').select('expires_at').single();
 
   if (!row || Number(row.expires_at) < Date.now()) {
     return false;

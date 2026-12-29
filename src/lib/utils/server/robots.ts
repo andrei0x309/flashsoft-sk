@@ -1,9 +1,7 @@
-const baseSiteUrl = 'https://flashsoft.eu';
-
-const baseData = `User-agent: *
-Disallow:`;
-
 export const renderRobots = () => {
-  const sitemap = `Sitemap: ${baseSiteUrl}/sitemap.xml`;
-  return baseData + '\n\n' + sitemap;
+  return `User-agent: *
+  Content-Signal: search=yes,ai-input=yes,ai-train=yes,use=full
+  Allow: /
+
+  Sitemap: https://flashsoft.eu/sitemap.xml`;
 };

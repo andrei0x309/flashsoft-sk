@@ -7,14 +7,7 @@ export const generatePaths = async () => {
   const paths = [];
 
   // Run all database reads in a single parallel batch
-  const [
-    certsRes,
-    topTagCountsRes,
-    projectsRes,
-    categoriesRes,
-    techsRes,
-    prjTechLinksRes
-  ] = await Promise.all([
+  const [certsRes, topTagCountsRes, projectsRes, categoriesRes, techsRes, prjTechLinksRes] = await Promise.all([
     supabase.from('fsk_cert').select('id, cert_slug'),
     supabase.from('fsk_cert_tag_type').select('id, count').in('id', [4, 9, 31]),
     supabase.from('fsk_prj').select('id, slug, cat_id'),

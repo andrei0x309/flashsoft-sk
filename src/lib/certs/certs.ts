@@ -52,7 +52,6 @@ export const loadFilteredCerts = async (page = 1, tag_ids: number[]) => {
   }
 };
 
-
 export const loadCerts = async (page: number, search = false, searchTerms: string[] = []) => {
   try {
     const countDb = optionalChain(supabase.from('fsk_cert').select('*', { count: 'exact', head: true }))

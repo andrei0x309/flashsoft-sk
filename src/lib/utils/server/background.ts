@@ -5,11 +5,7 @@
  * alongside `setTimeout` because Netlify Edge isolates have historically kept timer
  * callbacks alive when unawaited promises or alternative background approaches get killed.
  */
-export const runInBackground = (
-  task: () => Promise<unknown>,
-  platform?: App.Platform,
-  delayMs = 50
-) => {
+export const runInBackground = (task: () => Promise<unknown>, platform?: App.Platform, delayMs = 50) => {
   const promise = new Promise<void>((resolve) => {
     // setTimeout is intentionally used here: on Netlify Edge, scheduling the work
     // via a timer prevents the runtime from prematurely terminating the background task.

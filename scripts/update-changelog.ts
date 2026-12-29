@@ -96,9 +96,7 @@ const dateStr = `${now.getMonth() + 1}/${now.getDate()}/${now.getFullYear()}`;
 const newEntry = `## ${branch} - ${dateStr}\n\n${sections.join('\n\n')}\n\n`;
 
 // Strip any previous SHA marker and place the new HEAD SHA right under "# Change Log"
-const cleanedExisting = existing
-  .replace(/<!--\s*last-commit:\s*[a-f0-9]{7,40}\s*-->\n*/gi, '')
-  .replace(/^#\s+Change Log\s*\n*/i, '');
+const cleanedExisting = existing.replace(/<!--\s*last-commit:\s*[a-f0-9]{7,40}\s*-->\n*/gi, '').replace(/^#\s+Change Log\s*\n*/i, '');
 
 const updated = `# Change Log\n\n<!-- last-commit: ${headSha} -->\n\n${newEntry}${cleanedExisting}`;
 
