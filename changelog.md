@@ -1,6 +1,16 @@
 # Change Log
 
-<!-- last-commit: ed2ecc9070e1fe270f1a7f7fa3896afd00e545f1 -->
+<!-- last-commit: 1c5cf105e053839c4790ce0464c5b0cdfa4818e0 -->
+
+## dev/10 - 12/29/2026
+
+### Features
+
+- update README with project features and local development instructions; add changelog automation script and workflow
+
+### Refactors
+
+- migrate from Playwright to Bun for testing, update service worker registration logic, and clean up unused test files
 
 ## dev/2 - 10/27/2026
 
