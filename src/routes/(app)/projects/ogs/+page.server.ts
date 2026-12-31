@@ -6,14 +6,14 @@ export const load: PageServerLoad = async ({ request }) => {
   const host = request.headers.get('host');
 
   if (host && !host.startsWith('localhost') && !host.startsWith('127.0.0.1')) {
-    error(404, 'Not Found');
+    throw error(404, 'Not Found');
   }
 
   const restPath = '/projects/all';
   const data = await loadAllProjects();
 
   if (data?.res?.error) {
-    return error(404);
+    throw error(404, 'Not found');
   }
 
   return appendToData(checkData(data), {

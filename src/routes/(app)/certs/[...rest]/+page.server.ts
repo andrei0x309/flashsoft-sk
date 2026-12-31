@@ -28,8 +28,7 @@ export const load: PageServerLoad = async (rest) => {
         let pageTitle: string = '';
         let pageDescription: string = '';
         if (params[0] === 'filter') {
-          const tag_ids = rest?.params?.rest
-            .split('/tags/')[1]
+          const tag_ids = (rest.params.rest.split('/tags/')[1] ?? '')
             .split('/')
             .map((t) => Number(t))
             .filter((t) => !Number.isNaN(t));

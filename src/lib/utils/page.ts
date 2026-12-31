@@ -17,7 +17,7 @@ export const checkData = (data: unknown, notFail = false): Record<string, unknow
 export const extractPage = (rest: string) => {
   if (rest.includes('page/')) {
     const page = Number(rest.split('page/')[1].replace('/', ''));
-    if (page < 1) {
+    if (!Number.isInteger(page) || page < 1) {
       throw error(404, 'Not found');
     }
     return page;

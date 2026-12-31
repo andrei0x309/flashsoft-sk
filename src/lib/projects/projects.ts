@@ -37,6 +37,7 @@ export const loadProjects = async (page = 1) => {
       res
     };
   } catch (e) {
+    if (isHttpError(e)) throw e;
     console.error(e);
     return null;
   }
@@ -64,6 +65,7 @@ export const loadAllProjects = async () => {
       res
     };
   } catch (e) {
+    if (isHttpError(e)) throw e;
     console.error(e);
     return null;
   }
@@ -91,6 +93,7 @@ export const loadProject = async (slug: string) => {
       res
     };
   } catch (e) {
+    if (isHttpError(e)) throw e;
     console.error(e);
     return null;
   }
@@ -211,6 +214,7 @@ export const loadProjectsByTech = async (techSlug: string, page: number) => {
       res
     } as unknown as resRetType;
   } catch (e) {
+    if (isHttpError(e)) throw e;
     console.error(e);
     return null;
   }

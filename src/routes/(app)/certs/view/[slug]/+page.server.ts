@@ -8,17 +8,18 @@ export const load: PageServerLoad = async (rest) => {
   }
 
   const slug = rest.params.slug;
-  const data = (await loadCert(slug)) as { res: any; error: any };
+  const data = await loadCert(slug);
+  const checked = checkData(data) as { res?: { data?: any[]; error?: unknown } };
 
-  const certName = data?.res?.data?.[0]?.cert_name;
-  const id = data?.res?.data?.[0]?.id;
-  const certDescription = data?.res?.data?.[0]?.cert_description;
-
-  if (data.error || !id) {
+  const cert = checked.res?.data?.[0];
+  if (checked.res?.error || !cert?.id) {
     throw error(404, 'Not found');
   }
 
-  return appendToData(checkData(data), {
+  const certName = checked?.res?.data?.[0]?.cert_name;
+  const certDescription = checked?.res?.data?.[0]?.cert_description;
+
+  return appendToData(checked, {
     pageTitle: certName ? `${certName} | flashsoft.eu` : 'Courses and Certs | flashsoft.eu',
     pageDescription: certDescription || `Course details ${certName ? 'for ' + certName : ''}`
   });

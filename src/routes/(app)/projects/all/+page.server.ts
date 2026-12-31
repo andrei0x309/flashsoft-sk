@@ -7,7 +7,7 @@ export const load: PageServerLoad = async () => {
   const data = await loadAllProjects();
 
   if (data?.res?.error) {
-    return error(404);
+    throw error(404, 'Not found');
   }
 
   return appendToData(checkData(data), {
