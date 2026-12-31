@@ -14,6 +14,7 @@ Built with **SvelteKit (v3)**, **Svelte 5**, **Tailwind CSS v4**, **Supabase**, 
 - **Portfolio & Developer Profile:** Showcases skills, technologies, interests, and live GitHub contribution activity.
 - **Projects Database (`/projects`):** Filterable by category and technology with pagination, screenshots, demo videos, and Open Graph image generation.
 - **Courses & Certifications Database (`/certs`):** Searchable and tag-filterable archive of completed courses and certificates.
+- **Admin (`/admin`):** Manage projects, certificates, project categories and technologies, and their associations. Categories and technologies in use cannot be deleted.
 - **Contact Form with Proof-of-Work CAPTCHA:** Self-hosted [Cap](https://capjs.js.org/) verification backed by Supabase and SendPulse email delivery.
 - **SEO & PWA Ready:** Dynamic XML sitemap, `robots.txt`, IndexNow URL submission, `.well-known/security.txt`, and offline service worker caching.
 

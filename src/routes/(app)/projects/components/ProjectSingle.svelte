@@ -8,152 +8,138 @@ import { browser } from '$app/env';
 import { afterNavigate, beforeNavigate } from '$app/navigation';
 import MegaEmbed from './MegaEmbed.svelte';
 
-let backRoute: string = $state('');
-
-let showSpinner = $state(false);
-
 interface Props {
   data: ProjectData;
 }
 
 let { data }: Props = $props();
-const megaLink = $derived(data?.res?.data?.[0]?.mega);
-const youtubeLink = $derived(data?.res?.data?.[0]?.youtube || false);
-const hasMegaOrYoutube = $derived(megaLink || youtubeLink);
-const links = $derived(data?.res?.data?.[0]?.links);
-const screenPics = $derived(data?.res?.data?.[0]?.screen_pics);
-const techs = $derived(data?.res?.data?.[0]?.techs);
+let backRoute = $state('/projects');
+let showSpinner = $state(false);
+const project = $derived(data.res.data[0]);
+const links = $derived(Object.entries(project.links ?? {}));
+const screenshots = $derived(Object.entries(project.screen_pics ?? {}));
 
 beforeNavigate(({ shallow, type }) => {
-  if (shallow && type === 'goto') return;
-
-  showSpinner = true;
+  if (!shallow || type !== 'goto') showSpinner = true;
 });
 
 afterNavigate(({ shallow, type }) => {
-  if (shallow && type === 'goto') return;
-
-  showSpinner = false;
+  if (!shallow || type !== 'goto') showSpinner = false;
 });
 
-onMount(() => {
-  projectBackRoute.subscribe((val) => {
-    backRoute = val || '/projects';
-  });
-});
+onMount(() => projectBackRoute.subscribe((value) => {
+  backRoute = value || '/projects';
+}));
 </script>
 
-<main
-	class={`project-main text-center md:mx-4 mb-2 flex ${showSpinner ? 'blink-loading' : ''}`}
-	id="app"
->
-	<div class="card flex-col justify-start mx-auto min-w-[70%]">
-		<h1 class="card-title header-card-title">
-			{data?.res?.data?.[0]?.title}
-		</h1>
+<main class:blink-loading={showSpinner} class="project-main project-detail" id="app">
+  <a class="back-link" href={backRoute}>← Back to projects</a>
 
-		<div class="card-body">
-			<img
-				class="project-img-feature mx-auto max-w-[16rem]"
-				src={getPrjFeatureImage(data?.res?.data?.[0]?.feature_image)}
-				alt={'Project ' + data?.res?.data?.[0]?.title + 'image'}
-				width="800"
-				height="600"
-			/>
+  <article class="detail-card">
+    <div class="hero">
+      <div class="intro">
+        <p class="eyebrow">PROJECT SHOWCASE</p>
+        <h1>{project.title}</h1>
+        <div class="meta">
+          {#if project.cat?.cat_name}
+            <a href={`/projects/category/${project.cat.slug}`}>{project.cat.cat_name}</a>
+          {/if}
+          {#if project.open_source !== null && project.open_source !== undefined}
+            <span>{project.open_source ? 'Open source' : 'Closed source'}</span>
+          {/if}
+        </div>
+        {#if project.short_description}<p class="description">{project.short_description}</p>{/if}
+        {#if links.length}
+          <div class="links" aria-label="Project links">
+            {#each links as [name, href]}
+              <a href={href} target="_blank" rel="noopener noreferrer external">{name} <span aria-hidden="true">↗</span></a>
+            {/each}
+          </div>
+        {/if}
+      </div>
+      {#if project.feature_image}
+        <div class="feature">
+          <img src={getPrjFeatureImage(project.feature_image)} alt={`${project.title} project image`} width="800" height="600" />
+        </div>
+      {/if}
+    </div>
 
-			<div class="card-text">
-        <h2 class="headings mt-4 mb-2">Open Source</h2>
-				{#if data?.res?.data?.[0]?.open_source === true}
-					<p>YES</p>
-				{:else if data?.res?.data?.[0]?.open_source === false}
-					<p>NO</p>
-				{/if}
-				<h2 class="headings mt-4 mb-2">Category</h2>
-				<p class="text-muted">
-					{data?.res?.data?.[0]?.cat?.cat_name}
-				</p>
-				<h2 class="headings mt-4 mb-2">Description</h2>
-				<p>
-					{data?.res?.data?.[0]?.short_description}
-				</p>
-				{#if Object.keys(links ?? {}).length > 0}
-					<h2 class="headings mt-4 mb-2">Links</h2>
-					<ul class="list-group">
-						{#each Object.entries(links) as [name, href]}
-							<li class="list-group-item my-1">
-								<a
-									class="underline hover:font-bold"
-									href={href}
-									target="_blank"
-									rel="noopener noreferrer external"
-								>{name}</a>
-							</li>
-						{/each}
-					</ul>
-				{/if}
-				{#if hasMegaOrYoutube}
-					<h2 class="headings mt-4">Demo Video</h2>
-				{/if}
-				{#if megaLink}
-					<MegaEmbed source={megaLink} />
-				{:else if youtubeLink}
-					<!-- Implement YouTube video here -->
-				{/if}
+    {#if project.techs?.length}
+      <section class="detail-section">
+        <p class="eyebrow">BUILT WITH</p>
+        <h2>Technologies</h2>
+        <div class="tech-list">
+          {#each project.techs as tech}
+            <a href={`/projects/technology/${tech.slug}`}>{tech.name}</a>
+          {/each}
+        </div>
+      </section>
+    {/if}
 
-				{#if Object.keys(screenPics ?? {}).length > 0}
-					<h2 class="headings mt-4">Screenshots</h2>
-					<small>click to Zoom</small>
-					<div
-						class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 max-w-[20rem] mx-auto my-4 gap-2 md:gap-4"
-					>
-						{#if browser}
-							{#each Object.entries(screenPics) as [name, src]}
-								<Lightbox>
-									<img
-										class="project-img-feature"
-										src={src}
-										alt={name}
-										width="800"
-										height="600"
-									/>
-								</Lightbox>
-							{/each}
-						{:else}
-							{#each Object.entries(screenPics) as [name, src]}
-								<img
-									class="project-img-feature"
-									src={src}
-									alt={name}
-									width="800"
-									height="600"
-								/>
-							{/each}
-						{/if}
-					</div>
-				{/if}
-				{#if techs?.length > 0}
-					<h3 class="headings mt-4 mb-2">Techs</h3>
-				<div class="flex flex-wrap justify-center gap-2">
-					{#each techs as tech}
-					<a href={`/projects/technology/${tech.slug}`} class="tag inline cursor-pointer">{tech.name}</a>
-					{/each}
-				</div>
-				{/if}
-			</div>
+    {#if project.mega || project.youtube}
+      <section class="detail-section">
+        <p class="eyebrow">SEE IT IN ACTION</p>
+        <h2>Demo video</h2>
+        {#if project.mega}
+          <div class="video"><MegaEmbed source={project.mega} /></div>
+        {:else}
+          <a class="video-link" href={project.youtube} target="_blank" rel="noopener noreferrer external">Watch the demo ↗</a>
+        {/if}
+      </section>
+    {/if}
 
-			<a
-				href={backRoute}
-				class="button center btn-pagination btn-projects px-4 pt-2 pb-3 inline-block text-[1.2rem] mt-8"
-			>
-				<small class="text-muted">Back</small>
-			</a>
-		</div>
-	</div>
+    {#if screenshots.length}
+      <section class="detail-section">
+        <p class="eyebrow">A CLOSER LOOK</p>
+        <h2>Screenshots</h2>
+        <p class="hint">Select an image to zoom in.</p>
+        <div class="screenshots">
+          {#each screenshots as [name, src]}
+            <div class="screenshot">
+              {#if browser}
+                <Lightbox><img src={src} alt={name} width="800" height="600" loading="lazy" /></Lightbox>
+              {:else}
+                <img src={src} alt={name} width="800" height="600" loading="lazy" />
+              {/if}
+            </div>
+          {/each}
+        </div>
+      </section>
+    {/if}
+  </article>
 </main>
 
-<style lang="scss">
-	.headings {
-		font-size: 1.5rem;
-		font-weight: 600;
-	}
+<style>
+  .project-detail { width: min(100%, 1120px); padding: 1rem; }
+  .back-link { display: inline-block; margin: 0 0 1.25rem; color: #e6b979; text-decoration: none; }
+  .back-link:hover, .video-link:hover { text-decoration: underline; }
+  .detail-card { overflow: hidden; border: 1px solid #454047; border-radius: 1rem; background: #19191d; color: #e8e4e0; box-shadow: 0 20px 60px #0005; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, 310px); align-items: center; gap: 2rem; padding: clamp(1.5rem, 4vw, 3rem); background: linear-gradient(125deg, #292523, #19191d 72%); }
+  .eyebrow { margin: 0 0 .6rem; color: #d7a268; font-size: .72rem; font-weight: 700; letter-spacing: .14em; }
+  h1 { margin: 0; color: #ffd194; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.1; overflow-wrap: anywhere; }
+  h2 { margin: 0 0 1rem; color: #f5ede4; font-size: 1.4rem; }
+  .meta, .links, .tech-list { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .meta { margin-top: 1.2rem; }
+  .meta a, .meta span, .tech-list a { padding: .35rem .7rem; border: 1px solid #5b5149; border-radius: 2rem; color: #e3c9a8; font-size: .85rem; text-decoration: none; }
+  .description { max-width: 62ch; margin: 1.5rem 0 0; color: #d3ceca; font-size: 1.05rem; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .links { margin-top: 1.5rem; }
+  .links a { padding: .65rem 1rem; border: 1px solid #8e6d4c; border-radius: .45rem; color: #ffdcad; text-decoration: none; font-weight: 600; }
+  .links a:hover, .meta a:hover, .tech-list a:hover { background: #4a382c; color: #fff; }
+  .feature { display: grid; place-items: center; padding: 1.5rem; border: 1px solid #4b4240; border-radius: .8rem; background: #0e0e10aa; }
+  .feature img { width: 100%; max-height: 240px; height: auto; object-fit: contain; }
+  .detail-section { padding: clamp(1.5rem, 4vw, 2.5rem) clamp(1.5rem, 4vw, 3rem); border-top: 1px solid #373338; }
+  .tech-list a { color: #ccd9ee; border-color: #45566c; }
+  .video { max-width: 680px; }
+  .video :global(iframe) { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; margin: 0; border-radius: .6rem; background: #080808; }
+  .video-link { color: #ffd194; }
+  .hint { margin: -.5rem 0 1rem; color: #aaa4a0; font-size: .9rem; }
+  .screenshots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 1rem; }
+  .screenshot { min-width: 0; overflow: hidden; border: 1px solid #474147; border-radius: .6rem; background: #101013; }
+  .screenshot :global(img) { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; cursor: zoom-in; }
+  @media (max-width: 640px) {
+    .project-detail { padding: .75rem; }
+    .hero { grid-template-columns: 1fr; }
+    .feature { grid-row: 1; width: 100%; max-width: 260px; }
+    .feature img { max-height: 160px; }
+  }
 </style>
