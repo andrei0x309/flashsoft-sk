@@ -23,6 +23,7 @@ const setBackRoute = () => {
 </script>
 
 {#if certs.length > 0}
+	<p class="cert-page-indicator mx-2 md:mx-4 lg:mx-6">Page {currentPage} of {maxPage}</p>
 	<div
 		class={`card-deck certbottommagin mx-2 md:mx-4 lg:mx-6 grid-cols-1 grid md:grid-cols-2 lg:grid-cols-3  gap-2 md:gap-4 ${className}`}
 	>
@@ -37,13 +38,13 @@ const setBackRoute = () => {
 				/>
 
 				<div class="card-body">
-					<a class="hover:sepia-[0.5]" onclick={setBackRoute} href="{`/certs/view/${cert['cert_slug']}`}"><h2 class="card-title cert-card-title">{cert['cert_name']}</h2></a>
+					<a class="hover:sepia-[0.5]" onclick={setBackRoute} href="{`/certs/view/${cert['cert_slug']}`}"><h2 class="card-title cert-card-title" title={cert['cert_name']}>{cert['cert_name']}</h2></a>
 
 					{#if cert['tags']?.length}
 						<p style="margin-bottom: 0.5em;">Tags:</p>
 						<ul class="tags">
 							{#each cert['tags'] as tag}
-								<li><a href={`/certs/filter/tags/${tag['id']}/tags`}>{tag['name']}</a></li>
+								<li><a href={`/certs/filter/tags/${tag['id']}/tags`} title={tag['name']}>{tag['name']}</a></li>
 							{/each}
 						</ul>
 					{/if}
@@ -51,7 +52,7 @@ const setBackRoute = () => {
 
 					{#if cert['cat']?.cat_name}
 						<p class="text-right mt-auto py-4">
-							<small class="text-muted text-right">
+							<small class="text-muted text-right" title={`Issued by: ${cert['cat']?.cat_name}`}>
 								Issued by: {cert['cat']?.cat_name}
 							</small>&nbsp;
 							<img class="cat-icon" src="/res/cert/cat_icons/{cert['cat']?.cat_icon_name}.svg" alt="{cert['cat']?.cat_name}" />
@@ -117,6 +118,13 @@ const setBackRoute = () => {
 {/if}
 
 <style scoped lang="scss">
+  .cert-page-indicator {
+    margin-bottom: 0.4rem;
+    color: #bdb8b4;
+    font-size: 0.8rem;
+    text-align: right;
+  }
+
   .backButton {
     background-color: #343434;
     width: 8rem;

@@ -1,21 +1,21 @@
 <script lang="ts">
 import '#/routes/(app)/cert.scss';
-import { onMount } from 'svelte';
 import { config } from '#/lib/config/config.ts';
+import { isClientNavigationPending } from '#/lib/utils/navigation.ts';
 import CertFilter from '#/routes/(app)/certs/components/CertFilter.svelte';
 import CertList from '#/routes/(app)/certs/components/CertList.svelte';
 import CertSearch from '#/routes/(app)/certs/components/CertSearch.svelte';
 import type { CertData } from '#/routes/(app)/certs/types/cert.ts';
 import Header from '#/routes/(app)/components/Header.svelte';
-import { afterNavigate, beforeNavigate } from '$app/navigation';
-import { page as SveltePage } from '$app/state';
+import { afterNavigate } from '$app/navigation';
+import { navigating, page as SveltePage } from '$app/state';
 
 interface Props {
   data: CertData;
 }
 
 let { data }: Props = $props();
-let isLoading = $state(false);
+const isLoading = $derived(isClientNavigationPending(navigating));
 
 let pagKey = $state(0);
 let page = $derived.by(() => {
@@ -27,21 +27,10 @@ let page = $derived.by(() => {
 });
 
 let pageUrl = $derived(SveltePage.url.href.replace('http://', 'https://'));
-beforeNavigate(({ shallow, type }) => {
-  if (shallow && type === 'goto') return;
-
-  isLoading = true;
-});
-
 afterNavigate(({ shallow, type }) => {
   if (shallow && type === 'goto') return;
 
   pagKey = pagKey + 1;
-  isLoading = false;
-});
-
-onMount(() => {
-  isLoading = false;
 });
 </script>
 

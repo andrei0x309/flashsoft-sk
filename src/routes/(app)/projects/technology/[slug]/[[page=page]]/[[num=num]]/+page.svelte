@@ -1,41 +1,24 @@
 <script lang="ts">
 import '#/routes/(app)/projects.scss';
-import { onMount } from 'svelte';
 import { config } from '#/lib/config/config.ts';
+import { isClientNavigationPending } from '#/lib/utils/navigation.ts';
 import GoBack from '#/routes/(app)/components/GoBack.svelte';
 import Header from '#/routes/(app)/components/Header.svelte';
 import Pagination from '#/routes/(app)/projects/components/Pagination.svelte';
 import ProjectList from '#/routes/(app)/projects/components/ProjectList.svelte';
 import type { ProjectDataPage } from '#/routes/(app)/projects/types/projects.ts';
-import { afterNavigate, beforeNavigate } from '$app/navigation';
-import { page as SveltePage } from '$app/state';
+import { navigating, page as SveltePage } from '$app/state';
 
 interface Props {
   data: ProjectDataPage;
 }
 
 let { data }: Props = $props();
-let showSpinner = $state(false);
-
-beforeNavigate(({ shallow, type }) => {
-  if (shallow && type === 'goto') return;
-
-  showSpinner = true;
-});
-
-afterNavigate(({ shallow, type }) => {
-  if (shallow && type === 'goto') return;
-
-  showSpinner = false;
-});
+const showSpinner = $derived(isClientNavigationPending(navigating));
 
 const page = $derived(data.res.page ?? 1);
 const techName = $derived(data.res.tech?.name || '');
 const basePath = $derived(`/projects/technology/${data.res.tech?.slug ?? SveltePage.params.slug}`);
-
-onMount(() => {
-  showSpinner = false;
-});
 
 const pageUrl = $derived(SveltePage.url.href.replace('http://', 'https://'));
 </script>
@@ -71,11 +54,11 @@ const pageUrl = $derived(SveltePage.url.href.replace('http://', 'https://'));
     <GoBack backRoute="/projects" />
 
     {#if data.res.totalPages > 1}
-      <h1 class="text-left text-1xl font-bold p-4 cursor-default -mt-4">
+      <h1 class="project-list-heading">
         Projects {techName ? `in ${techName}` : ''}: page {page} of {data.res.totalPages}
       </h1>
     {:else}
-      <h1 class="text-left text-1xl font-bold p-4 cursor-default -mt-4">
+      <h1 class="project-list-heading">
         Projects {techName ? `in ${techName}` : ''}
       </h1>
     {/if}

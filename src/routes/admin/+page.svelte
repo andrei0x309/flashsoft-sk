@@ -18,6 +18,14 @@
   const filtered = $derived(data.authenticated
     ? data.items.filter((entry) => String(entry.name).toLowerCase().includes(search.toLowerCase()))
     : []);
+  const filteredTaxonomy = $derived(data.authenticated
+    ? (data.taxonomy ?? []).filter((entry) => String(entry.name).toLowerCase().includes(search.toLowerCase()))
+    : []);
+
+  $effect(() => {
+    const scope = data.authenticated ? `${data.kind}:${data.settings ?? ''}` : '';
+    if (scope) search = '';
+  });
 </script>
 
 <svelte:head>
@@ -32,6 +40,7 @@
       background-blend-mode: overlay;
       color: #e9f1ef;
       font: 400 1rem/1.5 system-ui, sans-serif;
+      min-height: 100vh;
     }
   </style>
 </svelte:head>
@@ -90,11 +99,14 @@
         </section>
       {:else}
         <section class="panel">
-          <div class="section-title"><h2>Project {settingsLabel.toLowerCase()}</h2></div>
+          <div class="section-title">
+            <h2>Project {settingsLabel.toLowerCase()}</h2>
+            <label class="search">Filter this page <input bind:value={search} placeholder="Search by name" /></label>
+          </div>
           <p>Items used by a project cannot be deleted until their associations are removed.</p>
-          {#if !data.taxonomy?.length}<p>No {settings} found.</p>{/if}
+          {#if filteredTaxonomy.length === 0}<p>No items found on this page.</p>{/if}
           <div class="list">
-            {#each data.taxonomy ?? [] as entry}
+            {#each filteredTaxonomy as entry}
               <article>
                 <div><strong>{entry.name}</strong><p>/{entry.slug}</p>{#if entry.description}<p>{entry.description}</p>{/if}</div>
                 <div class="item-actions">

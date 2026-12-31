@@ -1,39 +1,23 @@
 <script lang="ts">
 import '#/routes/(app)/cert.scss';
-import { onMount } from 'svelte';
 import { config } from '#/lib/config/config.ts';
+import { isClientNavigationPending } from '#/lib/utils/navigation.ts';
 import CertFilter from '#/routes/(app)/certs/components/CertFilter.svelte';
 import CertSearch from '#/routes/(app)/certs/components/CertSearch.svelte';
 import CertSingle from '#/routes/(app)/certs/components/CertSingle.svelte';
 import type { CertData } from '#/routes/(app)/certs/types/cert.ts';
 import Header from '#/routes/(app)/components/Header.svelte';
-import { afterNavigate, beforeNavigate } from '$app/navigation';
-import { page as SveltePage } from '$app/state';
+import { navigating, page as SveltePage } from '$app/state';
 
 interface Props {
   data: CertData;
 }
 
 let { data }: Props = $props();
-let isLoading = $state(false);
-
-beforeNavigate(({ shallow, type }) => {
-  if (shallow && type === 'goto') return;
-
-  isLoading = true;
-});
-
-afterNavigate(({ shallow, type }) => {
-  if (shallow && type === 'goto') return;
-
-  isLoading = false;
-});
+const isLoading = $derived(isClientNavigationPending(navigating));
 
 const pageUrl = SveltePage.url.href.replace('http://', 'https://');
 
-onMount(() => {
-  isLoading = false;
-});
 </script>
 
 <svelte:head>

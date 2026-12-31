@@ -1,4 +1,7 @@
 <script lang="ts">
+import { onMount } from 'svelte';
+import { afterNavigate } from '$app/navigation';
+
 interface Props {
   segment: string;
   single?: boolean;
@@ -11,12 +14,60 @@ let { segment, filter, search, single }: Props = $props();
 let logoUrl = $derived(segment === 'cert' ? '/certs' : '/projects');
 
 const isSingle = $derived(single || false);
+
+let mobileMenu: HTMLDetailsElement;
+let mobileDialog: HTMLDialogElement;
+
+const closeMenu = () => {
+  if (mobileDialog?.open) mobileDialog.close();
+  if (mobileMenu) mobileMenu.open = false;
+};
+
+const syncMenu = () => {
+  if (!mobileDialog) return;
+  if (mobileMenu.open && !mobileDialog.open) {
+    mobileDialog.showModal();
+  } else if (!mobileMenu.open && mobileDialog.open) {
+    mobileDialog.close();
+  }
+};
+
+const handleDialogClose = () => {
+  if (!mobileDialog.open && mobileMenu) mobileMenu.open = false;
+};
+
+const handleBackdropClick = (event: MouseEvent) => {
+  if (event.target !== mobileDialog || !mobileDialog.open) return;
+  const bounds = mobileDialog.getBoundingClientRect();
+  if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) {
+    closeMenu();
+  }
+};
+
+const handleMenuKeydown = (event: KeyboardEvent) => {
+  if (event.key === 'Escape' && mobileDialog?.open) {
+    event.preventDefault();
+    closeMenu();
+  }
+};
+
+afterNavigate(closeMenu);
+
+onMount(() => {
+  const desktop = window.matchMedia('(min-width: 641px)');
+  const handleResize = () => {
+    if (desktop.matches) closeMenu();
+  };
+  desktop.addEventListener('change', handleResize);
+  return () => desktop.removeEventListener('change', handleResize);
+});
 </script>
 
+<svelte:window onclickcapture={handleBackdropClick} onkeydowncapture={handleMenuKeydown} />
+
 <header id="app-header" class="col header">
-  <div class="row">
-    <div class="col flex" style="flex:0.5;">
-      <a style="text-decoration:none;" href={logoUrl}>
+  <div class="header-bar">
+      <a class="header-brand" href={logoUrl}>
         <div class="headtitle-warp">
           {#if segment === "cert"}
             <svg class="inline" width="100" height="100" viewBox="0 0 512 512"
@@ -69,7 +120,7 @@ const isSingle = $derived(single || false);
               ></svg
             >
             {#if isSingle}
-              <h2 class="headtitle">Course & Certs DB</h2>
+              <h2 class="headtitle">Courses & Certs DB</h2>
             {:else}
               <h1 class="headtitle">Courses & Certs DB</h1>
             {/if}
@@ -122,24 +173,24 @@ const isSingle = $derived(single || false);
           {/if}
         </div>
       </a>
-      <nav class="skew-menu top-4 relative">
+      {#snippet navigation()}
+      <nav class="app-menu" aria-label="Main navigation">
         <ul>
-          <li><a href="/"><span class="icon-arrow-left"></span> Front Page</a></li>
+          <li><a href="/" onclick={closeMenu}><span class="icon-arrow-left"></span> Front Page</a></li>
           <li>
-            <a href="/certs" class={segment === "cert" ? "active" : ""}><span class="icon-list"></span> Cert DB</a>
+            <a href="/certs" onclick={closeMenu} class={segment === "cert" ? "active" : ""} aria-current={segment === "cert" ? "location" : undefined}><span class="icon-list"></span> Cert DB</a>
           </li>
           <li>
-            <a href="/projects" class={segment === "projects" ? "active" : ""}
+            <a href="/projects" onclick={closeMenu} class={segment === "projects" ? "active" : ""} aria-current={segment === "projects" ? "location" : undefined}
               ><span class="icon-server"></span> Projects DB</a
             >
           </li>
           <li>
-            <a class="flex" href="https://blog.flashsoft.eu" rel="external"
+            <a class="flex" href="https://blog.flashsoft.eu" rel="external" onclick={closeMenu}
               ><svg
-                style="width: 1rem; margin-right: 0.5rem;"
+                style="width: 1rem;"
                 class="inline"
                 enable-background="new 0 0 512 512"
-                id="Layer_1"
                 version="1.1"
                 viewBox="0 0 512 512"
                 xml:space="preserve"
@@ -169,7 +220,26 @@ const isSingle = $derived(single || false);
           </li>
         </ul>
       </nav>
-    </div>
+      {/snippet}
+      <div class="desktop-menu">
+        {@render navigation()}
+      </div>
+      <details class="mobile-menu" bind:this={mobileMenu} ontoggle={syncMenu}>
+        <summary>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+          <span>Menu</span>
+        </summary>
+        <dialog class="mobile-menu-panel" bind:this={mobileDialog} onclose={handleDialogClose} aria-label="Main navigation">
+          <div class="mobile-menu-heading">
+            <span>Menu</span>
+            <button type="button" aria-label="Close menu" onclick={closeMenu}>&times;</button>
+          </div>
+          {@render navigation()}
+        </dialog>
+        <noscript>{@render navigation()}</noscript>
+      </details>
   </div>
 
   {@render filter?.()}

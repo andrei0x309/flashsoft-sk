@@ -12,12 +12,18 @@ const nextHref = $derived(`${basePath}/page/${page + 1}`);
 </script>
 
 {#if totalPages > 1}
-  <div class="flex justify-center">
+  <nav class="pagination" aria-label="Project pages">
     {#if page > 1}
-      <a href={prevHref} class="btn-projects p-2 mx-2 my-1">&#8249; Previous </a>
+      <a href={prevHref}>‹ Previous</a>
     {/if}
     {#if page < totalPages}
-      <a href={nextHref} class="btn-projects p-2 mx-2 my-1">Next &#8250;</a>
+      <a href={nextHref}>Next ›</a>
     {/if}
-  </div>
+  </nav>
 {/if}
+
+<style>
+  .pagination { display: flex; justify-content: center; flex-wrap: wrap; gap: .75rem; margin: 1.5rem 0; }
+  a { padding: .65rem 1rem; border: 1px solid #8e6d4c; border-radius: .45rem; color: #ffdcad; text-decoration: none; font-weight: 600; }
+  a:hover { background: #4a382c; color: #fff; }
+</style>

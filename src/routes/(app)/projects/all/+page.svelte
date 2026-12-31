@@ -1,41 +1,24 @@
 <script lang="ts">
 import '#/routes/(app)/projects.scss';
-import { onMount } from 'svelte';
 import { config } from '#/lib/config/config.ts';
+import { isClientNavigationPending } from '#/lib/utils/navigation.ts';
 import GoBack from '#/routes/(app)/components/GoBack.svelte';
 import Header from '#/routes/(app)/components/Header.svelte';
 import ProjectList from '#/routes/(app)/projects/components/ProjectList.svelte';
 import type { ProjectDataPage } from '#/routes/(app)/projects/types/projects.ts';
-import { afterNavigate, beforeNavigate } from '$app/navigation';
-import { page as SveltePage } from '$app/state';
+import { navigating, page as SveltePage } from '$app/state';
 
 interface Props {
   data: ProjectDataPage;
 }
 
 let { data }: Props = $props();
-let showSpinner = $state(false);
-
-beforeNavigate(({ shallow, type }) => {
-  if (shallow && type === 'goto') return;
-
-  showSpinner = true;
-});
-
-afterNavigate(({ shallow, type }) => {
-  if (shallow && type === 'goto') return;
-
-  showSpinner = false;
-});
+const showSpinner = $derived(isClientNavigationPending(navigating));
 
 let page: number = $state(0);
 
 $effect(() => {
   page = data.res.page;
-});
-
-onMount(() => {
-  showSpinner = false;
 });
 
 const pageUrl = SveltePage.url.href.replace('http://', 'https://');
@@ -63,9 +46,7 @@ const pageUrl = SveltePage.url.href.replace('http://', 'https://');
 	<div>
 		<GoBack backRoute="/projects" />
 
-		<h1
-			class="text-left text-1xl font-bold p-4 cursor-default -mt-4"
-		>List of all projects</h1>
+		<h1 class="project-list-heading">List of all projects</h1>
 
 		<ProjectList data={data} />
 	</div>

@@ -100,6 +100,7 @@ main#app {
 
   .certbottommagin {
     margin-bottom: 1rem;
+    grid-auto-rows: 1fr;
 
     img {
       /* Same as first example */
@@ -133,9 +134,43 @@ main#app {
   // Cert card tittle
 
   .cert-card-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
     text-align: center;
     font-size: 1.4rem;
     margin: 0 0 1rem 0;
+  }
+
+  .certbottommagin .tags {
+    display: block;
+    max-height: 7rem;
+    overflow-y: auto;
+
+    li {
+      max-width: calc(100% - 2em);
+    }
+
+    a {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .certbottommagin .card-body small {
+    display: -webkit-inline-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    max-width: calc(100% - 2rem);
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    vertical-align: middle;
   }
 
   // Cert Pagination

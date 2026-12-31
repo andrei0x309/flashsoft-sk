@@ -1,10 +1,8 @@
 <script lang="ts">
 import '#/routes/(app)/projects.scss';
-import { onMount } from 'svelte';
 import Header from '#/routes/(app)/components/Header.svelte';
 import ProjectSingle from '#/routes/(app)/projects/components/ProjectSingle.svelte';
 import type { ProjectDataPage } from '#/routes/(app)/projects/types/projects.ts';
-import { afterNavigate, beforeNavigate } from '$app/navigation';
 import { page as SveltePage } from '$app/state';
 
 interface Props {
@@ -12,28 +10,10 @@ interface Props {
 }
 
 let { data }: Props = $props();
-let showSpinner = $state(false);
-
-beforeNavigate(({ shallow, type }) => {
-  if (shallow && type === 'goto') return;
-
-  showSpinner = true;
-});
-
-afterNavigate(({ shallow, type }) => {
-  if (shallow && type === 'goto') return;
-
-  showSpinner = false;
-});
-
 let page: number = $state(0);
 
 $effect(() => {
   page = data.res.page;
-});
-
-onMount(() => {
-  showSpinner = false;
 });
 
 const pageUrl = SveltePage.url.href.replace('http://', 'https://');

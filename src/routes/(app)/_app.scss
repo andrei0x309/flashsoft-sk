@@ -1,5 +1,14 @@
 @use "../global";
 
+html body:has(#app-header) {
+  min-height: 100vh;
+  background-image:
+    linear-gradient(rgb(0 0 0 / 38%), rgb(0 0 0 / 38%)),
+    linear-gradient(142deg, var(--color-gray-500), var(--color-neutral-900)),
+    url("/images/bg-a0f21.webp");
+  background-blend-mode: normal, overlay, normal;
+}
+
 @font-face {
   font-family: "icomooncert";
   src:
@@ -54,12 +63,13 @@
   --icon-size-xl: 2em;
 }
 
-h1.headtitle {
+.headtitle {
   color: #fff;
   text-shadow: 0 0 1rem rgba(255, 255, 255, 0.5);
-  font-size: 1.4rem;
-  display: inline;
-  vertical-align: middle;
+  font-size: clamp(1.2rem, 2vw, 1.4rem);
+  font-weight: 700;
+  margin: 0;
+  line-height: 1.2;
 }
 
 .header-card-title {
@@ -123,77 +133,188 @@ footer::before {
 
 /* < --- projects APP */
 
-/*header */
+.header-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  padding: 1.25rem 1rem;
+}
+
+.header-brand {
+  min-width: 0;
+  text-decoration: none;
+}
 
 .headtitle-warp {
-  margin-top: 2.5rem;
-  margin-left: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 
   svg {
+    flex: none;
     width: 3rem;
     height: 3rem;
   }
 }
 
-/* Header desktop menu */
-
-$radius: 0.5rem;
-$skew: 25deg;
-$main-color: #0b0809;
-
-.skew-menu {
-  text-align: center;
-  margin-top: 1.5rem;
-  margin-bottom: 1rem;
-  margin-right: 1.5rem;
-  margin-left: 1.5rem;
-}
-
-.skew-menu ul {
-  display: inline-block;
+.app-menu ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
   margin: 0;
   padding: 0;
   list-style: none;
-  transform: skew(-$skew);
 }
 
-.skew-menu ul li {
-  background: var(--color-neutral-700);
-  float: left;
-  margin-bottom: 0.2rem;
-  border-right: 0.5rem solid oklch(0.18 0 0);
-  box-shadow: 0 0.5rem 0.5rem rgba(0, 0, 0, 0.1);
-  text-transform: uppercase;
-  color: var(--tw-ring-offset-color);
-  font-weight: bolder;
-  transition: all 0.3s linear;
-  font-size: 0.75rem;
+.app-menu a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.65rem 1rem;
+  border: 1px solid #554b43;
+  border-radius: 0.5rem;
+  background: #242326;
+  color: #eee8e2;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.2s, border-color 0.2s;
 
-  &:first-child {
-    border-radius: $radius 0 0 $radius;
+  &:hover,
+  &:focus-visible {
+    background: #4a382c;
+    border-color: #e6b979;
+    color: #fff;
   }
 
-  &:last-child {
-    border-right: none;
-    border-radius: 0 $radius $radius 0;
+  &.active {
+    background: #4a382c;
+    border-color: #c28e5a;
+    color: #ffdcad;
+  }
+}
+
+.mobile-menu {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .header-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    padding: 0.75rem 0.25rem 1rem;
   }
 
-  &:hover {
-    background: #eee;
-    color: $main-color;
+  .desktop-menu {
+    display: none;
   }
 
-  a {
+  .mobile-menu {
     display: block;
-    padding: 1em 2em;
-    color: inherit;
-    text-decoration: none;
-    transform: skew($skew);
-  }
-}
 
-nav.skew-menu ul li a.active {
-  font-size: 0.9rem;
+    summary {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      min-height: 44px;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid #554b43;
+      border-radius: 0.5rem;
+      background: #242326;
+      color: #eee8e2;
+      font-size: 0.8rem;
+      font-weight: 700;
+      list-style: none;
+      cursor: pointer;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      &:hover,
+      &:focus-visible {
+        background: #4a382c;
+        border-color: #e6b979;
+        color: #fff;
+      }
+    }
+
+    .app-menu ul {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .app-menu a {
+      justify-content: flex-start;
+    }
+
+    noscript .app-menu {
+      position: fixed;
+      top: 5rem;
+      right: 1rem;
+      z-index: 20;
+      width: min(20rem, 85vw);
+      padding: 1rem;
+      border: 1px solid #554b43;
+      border-radius: 0.5rem;
+      background: #19191d;
+    }
+  }
+
+  .mobile-menu-panel {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(22rem, 85vw);
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 1.25rem;
+    border: 0;
+    border-left: 1px solid #554b43;
+    background: #19191d;
+    color: #eee8e2;
+    box-shadow: -1rem 0 3rem #0008;
+    overflow-y: auto;
+
+    &::backdrop {
+      background: rgb(0 0 0 / 65%);
+    }
+  }
+
+  .mobile-menu-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    color: #ffdcad;
+    font-weight: 700;
+
+    button {
+      width: 44px;
+      height: 44px;
+      border: 1px solid #554b43;
+      border-radius: 0.5rem;
+      background: #242326;
+      color: #eee8e2;
+      font-size: 1.6rem;
+      cursor: pointer;
+
+      &:hover,
+      &:focus-visible {
+        background: #4a382c;
+        border-color: #e6b979;
+        color: #fff;
+      }
+    }
+  }
 }
 
 /* Nice Button 11 */

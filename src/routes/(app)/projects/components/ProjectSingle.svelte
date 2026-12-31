@@ -2,10 +2,11 @@
 import { onMount } from 'svelte';
 import { Lightbox } from 'svelte-lightbox';
 import { getPrjFeatureImage } from '#/lib/utils/common.ts';
+import { isClientNavigationPending } from '#/lib/utils/navigation.ts';
 import type { ProjectData } from '#/routes/(app)/projects/types/projects.ts';
 import { projectBackRoute } from '#/stores/client-route.ts';
 import { browser } from '$app/env';
-import { afterNavigate, beforeNavigate } from '$app/navigation';
+import { navigating } from '$app/state';
 import MegaEmbed from './MegaEmbed.svelte';
 
 interface Props {
@@ -14,18 +15,10 @@ interface Props {
 
 let { data }: Props = $props();
 let backRoute = $state('/projects');
-let showSpinner = $state(false);
+const showSpinner = $derived(isClientNavigationPending(navigating));
 const project = $derived(data.res.data[0]);
 const links = $derived(Object.entries(project.links ?? {}));
 const screenshots = $derived(Object.entries(project.screen_pics ?? {}));
-
-beforeNavigate(({ shallow, type }) => {
-  if (!shallow || type !== 'goto') showSpinner = true;
-});
-
-afterNavigate(({ shallow, type }) => {
-  if (!shallow || type !== 'goto') showSpinner = false;
-});
 
 onMount(() => projectBackRoute.subscribe((value) => {
   backRoute = value || '/projects';

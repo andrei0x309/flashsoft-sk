@@ -13,7 +13,7 @@ const generateProjectOgs = async () => {
   }
 
   const allProjectsPage = 'http://localhost:5173/projects/ogs/';
-  const divSelector = `.project-main .card`;
+  const divSelector = `.project-main .project-card`;
   const ogFolder = './static/images/projects-ogs/';
 
   const options = {
@@ -42,7 +42,7 @@ const generateProjectOgs = async () => {
 
   for (const card of allCards) {
     const divBoundingBox = await card.boundingBox();
-    const slug = await page.evaluate((element) => element?.querySelector('a.button ')?.getAttribute('href'), card);
+    const slug = await page.evaluate((element) => element?.querySelector('a.details')?.getAttribute('href'), card);
 
     if (!slug || !divBoundingBox) {
       console.warn('Skipping card due to missing slug or bounding box:', card);

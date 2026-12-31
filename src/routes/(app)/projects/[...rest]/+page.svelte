@@ -1,11 +1,10 @@
 <script lang="ts">
 import '#/routes/(app)/projects.scss';
-import { onMount } from 'svelte';
 import { config } from '#/lib/config/config.ts';
+import { isClientNavigationPending } from '#/lib/utils/navigation.ts';
 import Header from '#/routes/(app)/components/Header.svelte';
 import type { ProjectDataPage } from '#/routes/(app)/projects/types/projects.ts';
-import { afterNavigate, beforeNavigate } from '$app/navigation';
-import { page as SveltePage } from '$app/state';
+import { navigating, page as SveltePage } from '$app/state';
 import Pagination from '../components/Pagination.svelte';
 import ProjectList from '../components/ProjectList.svelte';
 
@@ -14,19 +13,7 @@ interface Props {
 }
 
 const { data }: Props = $props();
-let showSpinner = $state(false);
-
-beforeNavigate(({ shallow, type }) => {
-  if (shallow && type === 'goto') return;
-
-  showSpinner = true;
-});
-
-afterNavigate(({ shallow, type }) => {
-  if (shallow && type === 'goto') return;
-
-  showSpinner = false;
-});
+const showSpinner = $derived(isClientNavigationPending(navigating));
 
 let page = $derived.by(() => {
   if (SveltePage.url.href?.includes('page/')) {
@@ -38,9 +25,6 @@ let page = $derived.by(() => {
 
 let pageUrl = $derived(SveltePage.url.href.replace('http://', 'https://'));
 
-onMount(() => {
-  showSpinner = false;
-});
 </script>
 
 <svelte:head>
@@ -85,9 +69,7 @@ onMount(() => {
     <div class="project-spinner"></div>
   {/if}
   <div>
-    <h1
-      class="text-left text-1xl font-bold p-4 cursor-default -mt-4"
-    >Projects page {page} of {data.res.totalPages}</h1>
+    <h1 class="project-list-heading">Projects page {page} of {data.res.totalPages}</h1>
 
     <ProjectList data={data} />
     <Pagination page={page} totalPages={data.res.totalPages} />
