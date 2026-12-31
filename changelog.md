@@ -1,6 +1,13 @@
 # Change Log
 
-<!-- last-commit: fa22617cabe1e030d9aa5dcbeaf2109b65b92bd5 -->
+<!-- last-commit: 0aec31db0c3e3072a7157e3b8d48573dd3981afe -->
+
+## main - 12/31/2026
+
+### Features
+
+- enhance navigation loading state and UI improvements
+- add admin page for content management with authentication and CRUD operations
 
 ## main - 12/31/2026
 
