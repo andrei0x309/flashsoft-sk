@@ -1,4 +1,5 @@
 import type { PostgrestSingleResponse } from '@supabase/supabase-js';
+import { isHttpError } from '@sveltejs/kit';
 import { supabase } from '#/lib/db-client/supaClientFS.ts';
 import { error } from '#/lib/utils/page.ts';
 
@@ -145,6 +146,7 @@ export const loadProjectByCat = async (catSlug: string, page: number) => {
       res
     };
   } catch (e) {
+    if (isHttpError(e)) throw e;
     console.error(e);
     return null;
   }
