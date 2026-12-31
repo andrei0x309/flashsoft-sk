@@ -1,6 +1,13 @@
 # Change Log
 
-<!-- last-commit: dc96b3e641d1c8bb18c4b5afef33cd6f5af75a6b -->
+<!-- last-commit: fa22617cabe1e030d9aa5dcbeaf2109b65b92bd5 -->
+
+## main - 12/31/2026
+
+### Fixes
+
+- improve error handling in project loading functions and validate page numbers
+- handle HTTP errors in loadProjectByCat function
 
 ## main - 12/29/2026
 
